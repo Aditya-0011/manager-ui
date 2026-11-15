@@ -43,13 +43,13 @@ export function Delete<T extends string | number>({
             aria-label={`Delete ${name}`}
             title={`Delete ${name}`}
             disabled={isDeleting}
-            className="rounded-md text-red-500 hover:bg-red-500/10 hover:text-red-600 hover:ring hover:ring-red-500"
+            className="rounded-md text-red-500 hover:bg-red-500/10 hover:text-red-600 hover:ring hover:ring-red-500 pointer-coarse:size-10"
           />
         }
       >
         <Trash2 aria-hidden="true" />
       </AlertDialogTrigger>
-      <AlertDialogContent className="min-w-fit rounded-lg border border-red-500 bg-neutral-950">
+      <AlertDialogContent className="rounded-lg border border-red-500 bg-neutral-950">
         <AlertDialogHeader>
           <AlertDialogTitle>
             How <span className="font-medium text-emerald-500/50">high</span>{" "}
@@ -57,7 +57,13 @@ export function Delete<T extends string | number>({
           </AlertDialogTitle>
           <AlertDialogDescription>
             {description}{" "}
-            <span className="font-medium text-red-500">{name}</span>.
+            <span
+              className="line-clamp-3 font-medium wrap-anywhere text-red-500"
+              title={name}
+            >
+              {name}
+            </span>
+            .
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

@@ -48,16 +48,16 @@ export function List({
         return (
           <Card
             key={exp.id}
-            className="group bg-muted/5 hover:bg-muted/50 mb-4 break-inside-avoid ring ring-white/10 backdrop-blur transition-all hover:scale-[1.01] hover:ring-white"
+            className="group mb-4 break-inside-avoid bg-neutral-900 ring ring-white/10 transition-colors hover:ring-white/30"
           >
             <CardContent className="flex flex-1 flex-col gap-3 p-4">
               <div className="flex items-start justify-between gap-3">
-                <h3 className="text-lg leading-tight font-semibold tracking-tight">
+                <h3 className="min-w-0 text-lg leading-tight font-semibold tracking-tight wrap-anywhere">
                   {exp.company}
                 </h3>
                 <Badge
                   variant="outline"
-                  className="shrink-0 px-2 py-0.5 text-[10px] tracking-wider uppercase ring ring-white/20"
+                  className="shrink-0 px-2 py-0.5 text-[11px] tracking-wider uppercase ring ring-white/20"
                 >
                   {exp.tenure}
                 </Badge>
@@ -69,7 +69,7 @@ export function List({
                     key={position.id}
                     className="flex items-start justify-between gap-4 py-2"
                   >
-                    <span className="text-sm font-medium text-white">
+                    <span className="min-w-0 text-sm font-medium wrap-anywhere text-white">
                       {position.role}
                     </span>
                     <span className="text-muted-foreground text-xs whitespace-nowrap">
@@ -84,7 +84,7 @@ export function List({
             <CardFooter className="bg-muted/5 flex items-center justify-between border-t p-3">
               <UpdatedOn value={exp.updated_at} />
 
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 pointer-coarse:gap-2">
                 <Form
                   technologies={technologies}
                   projects={projects}

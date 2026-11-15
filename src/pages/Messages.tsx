@@ -9,8 +9,11 @@ import {
 
 import { List } from "@/components/pages/messages/List";
 
-import { Loading } from "@/components/Loading";
 import { Error } from "@/components/Error";
+import { CardGridSkeleton } from "@/components/pages/CardGridSkeleton";
+import { PageHeader } from "@/components/pages/PageHeader";
+
+const SUBTITLE = "Certainly not from your loved ones… or maybe they are.";
 
 export default function Messages() {
   const { data, isLoading, error, refetch } = useDataQuery<
@@ -29,7 +32,9 @@ export default function Messages() {
   });
 
   if (isLoading) {
-    return <Loading content="messages" />;
+    return (
+      <CardGridSkeleton title="Messages" subtitle={SUBTITLE} label="messages" />
+    );
   }
 
   const isEmpty = isNotFoundError(error);
@@ -40,13 +45,8 @@ export default function Messages() {
   const messagesList = data?.messages ?? [];
 
   return (
-    <div className="mx-auto flex max-h-screen w-full flex-col gap-6 text-white">
-      <div>
-        <h1 className="text-3xl font-semibold">Messages</h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Certainly not from your loved ones… or maybe they are.
-        </p>
-      </div>
+    <div className="mx-auto flex w-full flex-col gap-6">
+      <PageHeader title="Messages" subtitle={SUBTITLE} />
 
       <List
         data={messagesList}

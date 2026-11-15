@@ -18,7 +18,11 @@ export type DeleteMessageRequest = z.infer<typeof DeleteMessageRequestSchema>;
 
 const HTTP_PROTOCOL = /^https?$/;
 const httpUrl = (error?: string) =>
-  z.url({ protocol: HTTP_PROTOCOL, error: error ?? "Must be an http(s) URL" });
+  z
+    .url({ protocol: HTTP_PROTOCOL, error: error ?? "Must be an http(s) URL" })
+    .regex(/^https?:\/\//, {
+      error: error ?? "Must start with http:// or https://",
+    });
 const isHttpUrl = (value: string) => httpUrl().safeParse(value).success;
 
 export const UserDetailsResponseSchema = z.object({
@@ -49,6 +53,8 @@ const MessageSchema = z.object({
   name: z.string().trim(),
   email: z.email(),
   message: z.array(z.string().trim()),
+  created_at: GrpcTimeSchema.optional(),
+  updated_at: GrpcTimeSchema.optional(),
 });
 export type Message = z.infer<typeof MessageSchema>;
 
@@ -83,6 +89,11 @@ export const TechnologyCategorySchema = z.union(
     z.literal(TechnologyCategory.None),
   ],
   { error: "Invalid technology category" },
+);
+
+const TechnologyCategoryRequestSchema = TechnologyCategorySchema.refine(
+  (value) => value > TechnologyCategory.Invalid,
+  { error: "Category is required" },
 );
 
 export const getTechnologyCategoryLabel = (
@@ -150,7 +161,7 @@ export const TechnologyCreateRequestSchema = z.object({
     .min(1, { error: "Fallback image URL is required" })
     .max(255, "Fallback Image Url can be at most 255 characters long")
     .and(httpUrl("Must be a valid http(s) URL")),
-  category: TechnologyCategorySchema,
+  category: TechnologyCategoryRequestSchema,
 });
 export type TechnologyCreateRequest = z.infer<
   typeof TechnologyCreateRequestSchema
@@ -175,7 +186,7 @@ export const TechnologyUpdateRequestSchema = z.object({
     .min(1, { error: "Fallback image URL is required" })
     .max(255, "Fallback Image Url can be at most 255 characters long")
     .and(httpUrl("Must be a valid http(s) URL")),
-  category: TechnologyCategorySchema,
+  category: TechnologyCategoryRequestSchema,
 });
 export type TechnologyUpdateRequest = z.infer<
   typeof TechnologyUpdateRequestSchema

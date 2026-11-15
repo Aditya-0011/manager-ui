@@ -15,8 +15,11 @@ import {
 import { Form } from "@/components/pages/experiences/Form";
 import { List } from "@/components/pages/experiences/List";
 
-import { Loading } from "@/components/Loading";
 import { Error } from "@/components/Error";
+import { CardGridSkeleton } from "@/components/pages/CardGridSkeleton";
+import { PageHeader } from "@/components/pages/PageHeader";
+
+const SUBTITLE = "Cheers to your slavery!";
 
 export default function Experiences() {
   const {
@@ -95,7 +98,13 @@ export default function Experiences() {
     );
 
   if (isLoadingTechnologies || isLoadingProjects || isLoadingExperiences) {
-    return <Loading content="experiences" />;
+    return (
+      <CardGridSkeleton
+        title="Experience"
+        subtitle={SUBTITLE}
+        label="experiences"
+      />
+    );
   }
   const isTechnologiesEmpty = isNotFoundError(technologiesError);
   const isProjectsEmpty = isNotFoundError(projectsError);
@@ -126,23 +135,19 @@ export default function Experiences() {
   const experiencesList = experiences?.experiences ?? [];
 
   return (
-    <div className="mx-auto flex max-h-screen w-full flex-col gap-6 text-white">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-semibold">Experience</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Cheers to your slavery!
-          </p>
-        </div>
-        <div>
+    <div className="mx-auto flex w-full flex-col gap-6">
+      <PageHeader
+        title="Experience"
+        subtitle={SUBTITLE}
+        actions={
           <Form
             technologies={technologiesList}
             projects={projectsList}
             isCreatingExperience={isCreatingExperience}
             submitExperience={createExperienceAsync}
           />
-        </div>
-      </div>
+        }
+      />
       <List
         technologies={technologiesList}
         projects={projectsList}

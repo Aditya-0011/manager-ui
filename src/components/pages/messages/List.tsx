@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/card";
 
 import { Delete } from "@/components/pages/Delete";
+import { UpdatedOn } from "@/components/pages/UpdatedOn";
 
 export function List({
   data,
@@ -29,14 +30,16 @@ export function List({
 
   return (
     <div className="columns-1 gap-4 pb-4 sm:columns-2 lg:columns-4">
-      {data.map(({ id, name, email, message }) => (
+      {data.map(({ id, name, email, message, updated_at }) => (
         <Card
           key={id}
-          className="bg-muted/5 hover:bg-muted/50 mb-4 break-inside-avoid py-3 ring ring-white/10 backdrop-blur transition-all hover:scale-[1.01] hover:ring-white"
+          className="mb-4 break-inside-avoid bg-neutral-900 py-3 ring ring-white/10 transition-colors hover:ring-white/30"
         >
           <CardHeader className="flex flex-row items-start justify-between gap-4 pb-2">
             <div className="min-w-0">
-              <CardTitle className="text-lg leading-tight">{name}</CardTitle>
+              <CardTitle className="text-lg leading-tight wrap-anywhere">
+                {name}
+              </CardTitle>
               <CardDescription className="text-xs wrap-anywhere">
                 {email}
               </CardDescription>
@@ -54,7 +57,7 @@ export function List({
             <p className="text-muted-foreground text-[0.7rem] font-semibold tracking-wide uppercase">
               Messages
             </p>
-            <ul className="list-inside list-disc space-y-2 text-sm leading-relaxed text-white/90">
+            <ul className="list-inside list-disc space-y-2 text-sm leading-relaxed wrap-anywhere text-white/90">
               {message.map((msg, index) => (
                 <li
                   key={`${id}-${index}`}
@@ -64,6 +67,9 @@ export function List({
                 </li>
               ))}
             </ul>
+            {updated_at && (
+              <UpdatedOn value={updated_at} label="Last message" />
+            )}
           </CardContent>
         </Card>
       ))}

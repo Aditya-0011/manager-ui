@@ -3,7 +3,7 @@ import { useForm } from "@tanstack/react-form";
 
 import ReactMarkdown from "react-markdown";
 
-import { Edit2, Projector } from "lucide-react";
+import { Edit2, Plus, Projector } from "lucide-react";
 
 import {
   ProjectCreateRequestSchema,
@@ -71,7 +71,6 @@ export function Form({
   submitProject,
 }: FormProps) {
   const [open, setOpen] = useState(false);
-  const formId = project ? `project-form-${project.id}` : "project-form-create";
 
   const defaultValues: ProjectUpdateRequest | ProjectCreateRequest = project
     ? {
@@ -137,39 +136,49 @@ export function Form({
         if (!isOpen) reset();
       }}
     >
-      <form
-        id={formId}
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleSubmit();
-        }}
-        key={project?.id || "create"}
+      <DialogTrigger
+        render={
+          project ? (
+            <Button
+              aria-label={`Edit ${project.name}`}
+              title={`Edit ${project.name}`}
+              variant="ghost"
+              size="icon-sm"
+              className="rounded-md text-sky-500 hover:bg-sky-500/10 hover:text-sky-400 hover:ring hover:ring-sky-500 pointer-coarse:size-10"
+            />
+          ) : (
+            <Button className="rounded-md bg-sky-500 hover:bg-neutral-950 hover:text-sky-500 hover:ring hover:ring-sky-500" />
+          )
+        }
       >
-        <DialogTrigger
-          render={
-            project ? (
-              <Button
-                aria-label={`Edit ${project.name}`}
-                variant="ghost"
-                size="icon-sm"
-                className="rounded-md text-blue-500 hover:bg-blue-500/10 hover:text-blue-600 hover:ring hover:ring-blue-500"
-              />
-            ) : (
-              <Button className="rounded-md bg-sky-500 hover:bg-neutral-950 hover:text-sky-500 hover:ring hover:ring-sky-500" />
-            )
-          }
+        {project ? (
+          <Edit2 aria-hidden="true" />
+        ) : (
+          <>
+            <Plus aria-hidden="true" /> Add
+          </>
+        )}
+      </DialogTrigger>
+      <DialogContent
+        className="border border-white bg-neutral-950 sm:max-w-200"
+        showCloseButton={false}
+      >
+        <form
+          noValidate
+          className="grid gap-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSubmit();
+          }}
         >
-          {project ? <Edit2 aria-hidden="true" /> : "Add"}
-        </DialogTrigger>
-        <DialogContent
-          className="border border-white bg-neutral-950 sm:max-w-200"
-          showCloseButton={false}
-        >
-          <DialogHeader className="backdrop-blur-sm">
+          <DialogHeader>
             <DialogTitle>
               {project ? (
                 <>
-                  Update <span className="text-sky-500">{project.name}</span>
+                  Update{" "}
+                  <span className="wrap-anywhere text-sky-500">
+                    {project.name}
+                  </span>
                 </>
               ) : (
                 <>
@@ -224,15 +233,19 @@ export function Form({
                     <div className="flex gap-2">
                       <FieldLabel htmlFor={field.name}>Description</FieldLabel>
                       <Button
+                        type="button"
                         variant="outline"
                         size="icon-xs"
+                        aria-label="Preview markdown"
+                        aria-pressed={preview}
+                        title={preview ? "Edit markdown" : "Preview markdown"}
                         onClick={() => setPreview(!preview)}
-                        className="rounded-md"
+                        className="rounded-md pointer-coarse:size-9"
                       >
                         {preview ? (
-                          <Edit2 className="size-3" />
+                          <Edit2 aria-hidden="true" className="size-3" />
                         ) : (
-                          <Projector className="size-3" />
+                          <Projector aria-hidden="true" className="size-3" />
                         )}
                       </Button>
                     </div>
@@ -526,18 +539,20 @@ export function Form({
           </FieldGroup>
           <DialogFooter>
             <Field orientation="horizontal" className="justify-end">
-              <DialogClose>
-                <Button
-                  variant="outline"
-                  size="default"
-                  onClick={() => reset()}
-                  className="rounded-md"
-                >
-                  Cancel
-                </Button>
+              <DialogClose
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="default"
+                    onClick={() => reset()}
+                    className="rounded-md"
+                  />
+                }
+              >
+                Cancel
               </DialogClose>
               <Button
-                form={formId}
                 type="submit"
                 disabled={isCreatingProject || isUpdatingProject}
                 className="rounded-md bg-neutral-950 text-sky-500 hover:bg-sky-500/10 hover:text-sky-600 hover:inset-ring hover:ring-sky-500"
@@ -546,8 +561,8 @@ export function Form({
               </Button>
             </Field>
           </DialogFooter>
-        </DialogContent>
-      </form>
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }

@@ -82,10 +82,10 @@ export function Form({ data }: { data: UserDetailsResponse }) {
   ];
 
   return (
-    <div className="mx-auto flex max-h-screen w-full flex-col gap-6 text-white">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-semibold">About</h1>
+    <div className="mx-auto flex w-full flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold sm:text-3xl">About</h1>
           {data?.updated_at && <UpdatedOn value={data.updated_at} />}
         </div>
         <Button
@@ -268,11 +268,15 @@ export function Form({ data }: { data: UserDetailsResponse }) {
                   <div className="mx-auto mt-0 h-32 w-32 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-neutral-900/70 text-base sm:mt-3 sm:h-48 sm:w-48 md:h-56 md:w-56 lg:h-72 lg:w-72">
                     <img
                       src={field.state.value || "https://placehold.co/640x640"}
+                      key={field.state.value}
                       onError={(event) => {
-                        const fallback = "https://placehold.co/640x640";
-                        if (event.currentTarget.src !== fallback) {
-                          event.currentTarget.src = fallback;
+                        const img = event.currentTarget;
+                        if (img.dataset.fallback) {
+                          img.style.visibility = "hidden";
+                          return;
                         }
+                        img.dataset.fallback = "1";
+                        img.src = "https://placehold.co/640x640";
                       }}
                       alt="Preview"
                       className="h-full w-full rounded-full object-cover"

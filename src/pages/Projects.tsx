@@ -14,8 +14,11 @@ import {
 import { Form } from "@/components/pages/projects/Form";
 import { List } from "@/components/pages/projects/List";
 
-import { Loading } from "@/components/Loading";
 import { Error } from "@/components/Error";
+import { CardGridSkeleton } from "@/components/pages/CardGridSkeleton";
+import { PageHeader } from "@/components/pages/PageHeader";
+
+const SUBTITLE = "Sky's the limit!";
 
 export default function Projects() {
   const {
@@ -82,7 +85,9 @@ export default function Projects() {
     );
 
   if (isLoadingTechnologies || isLoadingProjects) {
-    return <Loading content="projects" />;
+    return (
+      <CardGridSkeleton title="Projects" subtitle={SUBTITLE} label="projects" />
+    );
   }
   const isTechnologiesEmpty = isNotFoundError(technologiesError);
   const isProjectsEmpty = isNotFoundError(projectsError);
@@ -108,18 +113,18 @@ export default function Projects() {
   const projectsList = projects?.projects ?? [];
 
   return (
-    <div className="mx-auto flex max-h-screen w-full flex-col gap-6 text-white">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-semibold">Projects</h1>
-          <p className="text-muted-foreground mt-1 text-xs">Sky's the limit!</p>
-        </div>
-        <Form
-          technologies={technologiesList}
-          isCreatingProject={isCreatingProject}
-          submitProject={createProjectAsync}
-        />
-      </div>
+    <div className="mx-auto flex w-full flex-col gap-6">
+      <PageHeader
+        title="Projects"
+        subtitle={SUBTITLE}
+        actions={
+          <Form
+            technologies={technologiesList}
+            isCreatingProject={isCreatingProject}
+            submitProject={createProjectAsync}
+          />
+        }
+      />
       <List
         projects={projectsList}
         technologies={technologiesList}

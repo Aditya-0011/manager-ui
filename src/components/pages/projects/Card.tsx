@@ -47,14 +47,16 @@ const ProjectCard = memo(
     onDeleteProject,
   }: CardProps) => {
     return (
-      <Card className="group bg-muted/5 hover:bg-muted/50 mb-4 break-inside-avoid ring ring-white/10 backdrop-blur transition-all contain-content hover:scale-[1.01] hover:ring-white">
+      <Card className="group mb-4 break-inside-avoid bg-neutral-900 ring ring-white/10 transition-colors contain-content hover:ring-white/30">
         <div className="flex h-auto w-full overflow-hidden rounded-t-lg border-b">
           <div className="bg-muted/10 flex size-56 flex-1 items-center justify-center p-6 transition-colors group-hover:bg-white/10">
             <img
               src={project.image_url}
               alt={project.name}
-              fetchPriority="high"
+              width={224}
+              height={224}
               loading="lazy"
+              decoding="async"
               className="size-56 object-contain transition-transform duration-300 group-hover:scale-110"
             />
           </div>
@@ -62,7 +64,7 @@ const ProjectCard = memo(
         <CardContent className="flex flex-1 flex-col justify-between gap-2 p-4 pb-2">
           <div className="flex items-start justify-between gap-2">
             <h2
-              className={`my-1 text-lg leading-tight font-semibold tracking-tight ${
+              className={`my-1 min-w-0 text-lg leading-tight font-semibold tracking-tight wrap-anywhere ${
                 project.featured ? "text-amber-500" : ""
               }`}
             >
@@ -85,7 +87,7 @@ const ProjectCard = memo(
                     />
                   }
                 >
-                  <Github />
+                  <Github aria-hidden="true" />
                 </Button>
               )}
               {project.project_url && (
@@ -110,7 +112,7 @@ const ProjectCard = memo(
             </div>
           </div>
           <div className="relative">
-            <div className="prose prose-invert prose-headings:font-mono my-2 rounded-md bg-transparent! font-mono text-inherit!">
+            <div className="prose prose-invert prose-headings:font-mono my-2 rounded-md bg-transparent! font-mono wrap-anywhere text-inherit!">
               <ReactMarkdown
                 components={{
                   ul: ({ className, ...props }) => (
@@ -147,7 +149,7 @@ const ProjectCard = memo(
                   role="list"
                   className="flex flex-wrap items-center justify-evenly gap-4"
                 >
-                  {project.technologies
+                  {[...project.technologies]
                     .sort((a, b) =>
                       a.name.localeCompare(b.name, "en", {
                         sensitivity: "accent",
@@ -158,18 +160,27 @@ const ProjectCard = memo(
                         <Tooltip>
                           <TooltipTrigger className="flex size-full items-center justify-center p-0">
                             <img
+                              key={`${tech.image_url}|${tech.fallback_image_url}`}
                               src={tech.image_url}
                               onError={(event) => {
+                                const img = event.currentTarget;
                                 const fallback = tech.fallback_image_url;
-                                if (event.currentTarget.src !== fallback) {
-                                  event.currentTarget.src = fallback;
+                                if (img.dataset.fallback || !fallback) {
+                                  img.style.visibility = "hidden";
+                                  return;
                                 }
+                                img.dataset.fallback = "1";
+                                img.src = fallback;
                               }}
                               alt={tech.name}
+                              width={24}
+                              height={24}
+                              loading="lazy"
+                              decoding="async"
                               className="size-full object-contain"
                             />
                           </TooltipTrigger>
-                          <TooltipContent className="bg-cyan-500/10 text-cyan-600 ring ring-cyan-500 backdrop-blur-sm">
+                          <TooltipContent className="bg-neutral-900 text-cyan-400 ring ring-cyan-500">
                             {tech.name}
                           </TooltipContent>
                         </Tooltip>
@@ -182,7 +193,7 @@ const ProjectCard = memo(
         </CardContent>
         <CardFooter className="bg-muted/5 flex items-center justify-between border-t p-3">
           <UpdatedOn value={project.updated_at} />
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 pointer-coarse:gap-2">
             <Form
               technologies={technologies}
               project={project}

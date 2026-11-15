@@ -13,11 +13,14 @@ import {
 import { List } from "@/components/pages/technologies/List";
 import { Form } from "@/components/pages/technologies/Form";
 
-import { Loading } from "@/components/Loading";
 import { Error } from "@/components/Error";
+import { CardGridSkeleton } from "@/components/pages/CardGridSkeleton";
+import { PageHeader } from "@/components/pages/PageHeader";
 
 const INVALIDATE: string[][] = [["technologies"]];
 const notifySuccess = (data: SimpleResponse) => toast.success(data.message);
+
+const SUBTITLE = "Calm down you are not catching pokemons!";
 
 export default function Technologies() {
   const { data, isLoading, error, refetch } = useDataQuery<
@@ -50,7 +53,13 @@ export default function Technologies() {
   });
 
   if (isLoading) {
-    return <Loading content="technologies" />;
+    return (
+      <CardGridSkeleton
+        title="Technologies"
+        subtitle={SUBTITLE}
+        label="technologies"
+      />
+    );
   }
 
   const isEmpty = isNotFoundError(error);
@@ -61,16 +70,12 @@ export default function Technologies() {
   const technologiesList = data?.technologies ?? [];
 
   return (
-    <div className="mx-auto flex max-h-screen w-full flex-col gap-6 text-white">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-semibold">Technologies</h1>
-          <p className="text-muted-foreground mt-1 text-xs">
-            Calm down you are not catching pokemons!
-          </p>
-        </div>
-        <Form isCreating={isCreating} submit={createAsync} />
-      </div>
+    <div className="mx-auto flex w-full flex-col gap-6">
+      <PageHeader
+        title="Technologies"
+        subtitle={SUBTITLE}
+        actions={<Form isCreating={isCreating} submit={createAsync} />}
+      />
       <List
         technologies={technologiesList}
         isUpdating={isUpdating}

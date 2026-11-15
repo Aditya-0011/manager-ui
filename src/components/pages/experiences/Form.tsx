@@ -75,9 +75,6 @@ export function Form({
   submitExperience,
 }: FormProps) {
   const [open, setOpen] = useState(false);
-  const formId = experience
-    ? `experience-form-${experience.id}`
-    : "experience-form-create";
 
   const defaultValues: ExperienceUpdateRequest | ExperienceCreateRequest =
     experience
@@ -109,7 +106,7 @@ export function Form({
   } = useForm({
     defaultValues,
     validators: {
-      onChange: experience
+      onSubmit: experience
         ? ExperienceUpdateRequestSchema.omit({ id: true })
         : ExperienceCreateRequestSchema,
     },
@@ -129,7 +126,7 @@ export function Form({
           } as ExperienceUpdateRequest)
         : await submitExperience(payload as ExperienceCreateRequest);
       if (!saved) return;
-      reset();
+      resetForm();
       setOpen(false);
     },
   });
@@ -139,15 +136,28 @@ export function Form({
     Record<number, { current: HTMLDivElement | null }>
   >({});
 
-  const [previewIndices, setPreviewIndices] = useState<Set<number>>(new Set());
+  const initialRowKeys = () =>
+    defaultValues.positions.map((position) =>
+      "id" in position && typeof position.id === "number"
+        ? `pos-${position.id}`
+        : crypto.randomUUID(),
+    );
+  const [rowKeys, setRowKeys] = useState<string[]>(initialRowKeys);
+  const [previewKeys, setPreviewKeys] = useState<Set<string>>(new Set());
 
-  const togglePreview = (index: number) => {
-    setPreviewIndices((prev) => {
+  const resetForm = () => {
+    reset();
+    setRowKeys(initialRowKeys());
+    setPreviewKeys(new Set());
+  };
+
+  const togglePreview = (key: string) => {
+    setPreviewKeys((prev) => {
       const next = new Set(prev);
-      if (next.has(index)) {
-        next.delete(index);
+      if (next.has(key)) {
+        next.delete(key);
       } else {
-        next.add(index);
+        next.add(key);
       }
       return next;
     });
@@ -158,43 +168,52 @@ export function Form({
       open={open}
       onOpenChange={(isOpen) => {
         setOpen(isOpen);
-        if (!isOpen) reset();
+        if (!isOpen) resetForm();
       }}
     >
-      <form
-        id={formId}
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleSubmit();
-        }}
-        key={experience?.id || "create"}
+      <DialogTrigger
+        render={
+          experience ? (
+            <Button
+              aria-label={`Edit ${experience.company}`}
+              title={`Edit ${experience.company}`}
+              variant="ghost"
+              size="icon-sm"
+              className="rounded-md text-sky-500 hover:bg-sky-500/10 hover:text-sky-400 hover:ring hover:ring-sky-500 pointer-coarse:size-10"
+            />
+          ) : (
+            <Button className="rounded-md bg-sky-500 hover:bg-neutral-950 hover:text-sky-500 hover:ring hover:ring-sky-500" />
+          )
+        }
       >
-        <DialogTrigger
-          render={
-            experience ? (
-              <Button
-                aria-label={`Edit ${experience.company}`}
-                variant="ghost"
-                size="icon-sm"
-                className="rounded-md text-blue-500 hover:bg-blue-500/10 hover:text-blue-600 hover:ring hover:ring-blue-500"
-              />
-            ) : (
-              <Button className="rounded-md bg-sky-500 hover:bg-neutral-950 hover:text-sky-500 hover:ring hover:ring-sky-500" />
-            )
-          }
+        {experience ? (
+          <Edit2 aria-hidden="true" />
+        ) : (
+          <>
+            <Plus aria-hidden="true" /> Add
+          </>
+        )}
+      </DialogTrigger>
+      <DialogContent
+        className="border border-white bg-neutral-950 sm:max-w-200"
+        showCloseButton={false}
+      >
+        <form
+          noValidate
+          className="grid gap-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSubmit();
+          }}
         >
-          {experience ? <Edit2 aria-hidden="true" /> : "Add"}
-        </DialogTrigger>
-        <DialogContent
-          className="border border-white bg-neutral-950 sm:max-w-200"
-          showCloseButton={false}
-        >
-          <DialogHeader className="backdrop-blur-sm">
+          <DialogHeader>
             <DialogTitle>
               {experience ? (
                 <>
                   Update{" "}
-                  <span className="text-sky-500">{experience.company}</span>
+                  <span className="wrap-anywhere text-sky-500">
+                    {experience.company}
+                  </span>
                 </>
               ) : (
                 <>
@@ -341,7 +360,10 @@ export function Form({
                         type="button"
                         variant="outline"
                         size="icon-xs"
-                        onClick={() =>
+                        aria-label="Add position"
+                        title="Add position"
+                        onClick={() => {
+                          setRowKeys((prev) => [...prev, crypto.randomUUID()]);
                           field.pushValue(
                             experience
                               ? {
@@ -358,11 +380,11 @@ export function Form({
                                   work_done: "",
                                   projects: [],
                                 },
-                          )
-                        }
-                        className="rounded-md text-xs text-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-600 hover:ring hover:ring-emerald-500"
+                          );
+                        }}
+                        className="rounded-md text-xs text-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-600 hover:ring hover:ring-emerald-500 pointer-coarse:size-9"
                       >
-                        <Plus className="size-3" />
+                        <Plus aria-hidden="true" className="size-3" />
                       </Button>
                     </div>
 
@@ -371,81 +393,54 @@ export function Form({
                     )}
 
                     <div className="flex flex-col gap-6">
-                      {field.state.value.map((pos, index) => (
-                        <div
-                          key={
-                            "id" in pos && typeof pos.id === "number"
-                              ? `pos-${pos.id}`
-                              : `new-${index}`
-                          }
-                          className="relative rounded-md border border-neutral-800 bg-neutral-900/50 p-4"
-                        >
-                          <div className="absolute top-2 right-2">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon-xs"
-                              onClick={() => field.removeValue(index)}
-                              className="rounded-md text-xs text-red-500 hover:bg-red-500/10 hover:text-red-600 hover:ring hover:ring-red-500"
-                            >
-                              <X className="size-3" />
-                            </Button>
-                          </div>
+                      {field.state.value.map((_, index) => {
+                        const rowKey = rowKeys[index] ?? `row-${index}`;
+                        return (
+                          <div
+                            key={rowKey}
+                            className="relative rounded-md border border-neutral-800 bg-neutral-900/50 p-4"
+                          >
+                            <div className="absolute top-2 right-2">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-xs"
+                                aria-label={`Remove position ${index + 1}`}
+                                title={`Remove position ${index + 1}`}
+                                onClick={() => {
+                                  setRowKeys((prev) =>
+                                    prev.filter((_, i) => i !== index),
+                                  );
+                                  setPreviewKeys((prev) => {
+                                    const next = new Set(prev);
+                                    next.delete(rowKey);
+                                    return next;
+                                  });
+                                  field.removeValue(index);
+                                }}
+                                className="rounded-md text-xs text-red-500 hover:bg-red-500/10 hover:text-red-600 hover:ring hover:ring-red-500 pointer-coarse:size-9"
+                              >
+                                <X aria-hidden="true" className="size-3" />
+                              </Button>
+                            </div>
 
-                          <div className="grid gap-4">
-                            <FormField
-                              name={`positions[${index}].role`}
-                              children={(subField) => {
-                                const isSubFieldInvalid =
-                                  (subField.state.meta.isTouched ||
-                                    subField.form.state.submissionAttempts >
-                                      0) &&
-                                  !subField.state.meta.isValid;
-
-                                return (
-                                  <Field data-invalid={isSubFieldInvalid}>
-                                    <FieldLabel htmlFor={subField.name}>
-                                      Role
-                                    </FieldLabel>
-                                    <Input
-                                      id={`${subField.name}-${index}`}
-                                      name={subField.name}
-                                      value={subField.state.value}
-                                      autoComplete="off"
-                                      onBlur={subField.handleBlur}
-                                      onChange={(e) =>
-                                        subField.handleChange(e.target.value)
-                                      }
-                                      aria-invalid={isSubFieldInvalid}
-                                      required
-                                      className="border-input rounded-md border bg-neutral-950 focus-visible:border-sky-500 focus-visible:ring-0 focus-visible:ring-sky-500"
-                                    />
-                                    {isSubFieldInvalid && (
-                                      <FieldError
-                                        errors={subField.state.meta.errors}
-                                      />
-                                    )}
-                                  </Field>
-                                );
-                              }}
-                            />
-
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid gap-4">
                               <FormField
-                                name={`positions[${index}].start`}
+                                name={`positions[${index}].role`}
                                 children={(subField) => {
                                   const isSubFieldInvalid =
                                     (subField.state.meta.isTouched ||
                                       subField.form.state.submissionAttempts >
                                         0) &&
                                     !subField.state.meta.isValid;
+
                                   return (
                                     <Field data-invalid={isSubFieldInvalid}>
                                       <FieldLabel htmlFor={subField.name}>
-                                        Start Date
+                                        Role
                                       </FieldLabel>
                                       <Input
-                                        id={`${subField.name}-${index}`}
+                                        id={subField.name}
                                         name={subField.name}
                                         value={subField.state.value}
                                         autoComplete="off"
@@ -455,7 +450,6 @@ export function Form({
                                         }
                                         aria-invalid={isSubFieldInvalid}
                                         required
-                                        type="month"
                                         className="border-input rounded-md border bg-neutral-950 focus-visible:border-sky-500 focus-visible:ring-0 focus-visible:ring-sky-500"
                                       />
                                       {isSubFieldInvalid && (
@@ -468,32 +462,314 @@ export function Form({
                                 }}
                               />
 
+                              <div className="grid grid-cols-2 gap-4">
+                                <FormField
+                                  name={`positions[${index}].start`}
+                                  children={(subField) => {
+                                    const isSubFieldInvalid =
+                                      (subField.state.meta.isTouched ||
+                                        subField.form.state.submissionAttempts >
+                                          0) &&
+                                      !subField.state.meta.isValid;
+                                    return (
+                                      <Field data-invalid={isSubFieldInvalid}>
+                                        <FieldLabel htmlFor={subField.name}>
+                                          Start Date
+                                        </FieldLabel>
+                                        <Input
+                                          id={subField.name}
+                                          name={subField.name}
+                                          value={subField.state.value}
+                                          autoComplete="off"
+                                          onBlur={subField.handleBlur}
+                                          onChange={(e) =>
+                                            subField.handleChange(
+                                              e.target.value,
+                                            )
+                                          }
+                                          aria-invalid={isSubFieldInvalid}
+                                          required
+                                          type="month"
+                                          className="border-input rounded-md border bg-neutral-950 focus-visible:border-sky-500 focus-visible:ring-0 focus-visible:ring-sky-500"
+                                        />
+                                        {isSubFieldInvalid && (
+                                          <FieldError
+                                            errors={subField.state.meta.errors}
+                                          />
+                                        )}
+                                      </Field>
+                                    );
+                                  }}
+                                />
+
+                                <FormField
+                                  name={`positions[${index}].end`}
+                                  children={(subField) => {
+                                    const isSubFieldInvalid =
+                                      (subField.state.meta.isTouched ||
+                                        subField.form.state.submissionAttempts >
+                                          0) &&
+                                      !subField.state.meta.isValid;
+                                    return (
+                                      <Field data-invalid={isSubFieldInvalid}>
+                                        <FieldLabel htmlFor={subField.name}>
+                                          End Date
+                                        </FieldLabel>
+                                        <Input
+                                          id={subField.name}
+                                          name={subField.name}
+                                          value={subField.state.value}
+                                          autoComplete="off"
+                                          onBlur={subField.handleBlur}
+                                          onChange={(e) =>
+                                            subField.handleChange(
+                                              e.target.value,
+                                            )
+                                          }
+                                          aria-invalid={isSubFieldInvalid}
+                                          type="month"
+                                          className="border-input rounded-md border bg-neutral-950 focus-visible:border-sky-500 focus-visible:ring-0 focus-visible:ring-sky-500"
+                                        />
+                                        {isSubFieldInvalid && (
+                                          <FieldError
+                                            errors={subField.state.meta.errors}
+                                          />
+                                        )}
+                                      </Field>
+                                    );
+                                  }}
+                                />
+                              </div>
+
                               <FormField
-                                name={`positions[${index}].end`}
+                                name={`positions[${index}].work_done`}
                                 children={(subField) => {
                                   const isSubFieldInvalid =
                                     (subField.state.meta.isTouched ||
                                       subField.form.state.submissionAttempts >
                                         0) &&
                                     !subField.state.meta.isValid;
+
+                                  const isPreview = previewKeys.has(rowKey);
+                                  return (
+                                    <Field data-invalid={isSubFieldInvalid}>
+                                      <div className="flex gap-2">
+                                        <FieldLabel htmlFor={subField.name}>
+                                          Work Done
+                                        </FieldLabel>
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          size="icon-xs"
+                                          aria-label="Preview markdown"
+                                          aria-pressed={isPreview}
+                                          title={
+                                            isPreview
+                                              ? "Edit markdown"
+                                              : "Preview markdown"
+                                          }
+                                          onClick={() => togglePreview(rowKey)}
+                                          className="rounded-md pointer-coarse:size-9"
+                                        >
+                                          {isPreview ? (
+                                            <Edit2
+                                              aria-hidden="true"
+                                              className="size-3"
+                                            />
+                                          ) : (
+                                            <Projector
+                                              aria-hidden="true"
+                                              className="size-3"
+                                            />
+                                          )}
+                                        </Button>
+                                      </div>
+                                      {isPreview ? (
+                                        <div className="prose prose-invert prose-p:leading-normal prose-p:my-0 h-full min-h-30 w-full max-w-none rounded-md bg-transparent! px-3 py-2 font-mono text-sm! text-inherit! ring ring-white/10 ring-inset">
+                                          <ReactMarkdown
+                                            components={{
+                                              ul: ({ children, className }) => (
+                                                <ul
+                                                  className={`list-disc pl-4 ${className ?? ""}`}
+                                                >
+                                                  {children}
+                                                </ul>
+                                              ),
+                                              ol: ({
+                                                children,
+                                                className,
+                                                start,
+                                                type,
+                                              }) => (
+                                                <ol
+                                                  className={`list-decimal pl-4 ${className ?? ""}`}
+                                                  start={start ?? undefined}
+                                                  type={
+                                                    type as
+                                                      | "1"
+                                                      | "a"
+                                                      | "A"
+                                                      | "i"
+                                                      | "I"
+                                                      | undefined
+                                                  }
+                                                >
+                                                  {children}
+                                                </ol>
+                                              ),
+                                              a: ({
+                                                children,
+                                                className,
+                                                href,
+                                                title,
+                                                target,
+                                                rel,
+                                              }) => (
+                                                <a
+                                                  className={`underline decoration-emerald-500 underline-offset-2 hover:text-emerald-500 hover:no-underline hover:decoration-white ${className ?? ""}`}
+                                                  href={href}
+                                                  title={title}
+                                                  target={target}
+                                                  rel={rel}
+                                                >
+                                                  {children}
+                                                </a>
+                                              ),
+                                            }}
+                                          >
+                                            {subField.state.value ||
+                                              "Start typing markdown to see a live preview."}
+                                          </ReactMarkdown>
+                                        </div>
+                                      ) : (
+                                        <Textarea
+                                          id={subField.name}
+                                          name={subField.name}
+                                          value={subField.state.value}
+                                          autoComplete="off"
+                                          onBlur={subField.handleBlur}
+                                          onChange={(e) =>
+                                            subField.handleChange(
+                                              e.target.value,
+                                            )
+                                          }
+                                          aria-invalid={isSubFieldInvalid}
+                                          required
+                                          className="border-input h-full min-h-30 rounded-md border bg-neutral-950 focus-visible:border-sky-500 focus-visible:ring-0 focus-visible:ring-sky-500"
+                                        />
+                                      )}
+                                      {isSubFieldInvalid && (
+                                        <FieldError
+                                          errors={subField.state.meta.errors}
+                                        />
+                                      )}
+                                    </Field>
+                                  );
+                                }}
+                              />
+
+                              <FormField
+                                name={`positions[${index}].projects`}
+                                children={(subField) => {
+                                  const isSubFieldInvalid =
+                                    (subField.state.meta.isTouched ||
+                                      subField.form.state.submissionAttempts >
+                                        0) &&
+                                    !subField.state.meta.isValid;
+
+                                  const selectedNames = (
+                                    subField.state.value || []
+                                  )
+                                    .map(
+                                      (id) =>
+                                        projects.find((p) => p.id === id)?.name,
+                                    )
+                                    .filter((n): n is string => Boolean(n));
+
+                                  if (!projectListAnchors.current[index]) {
+                                    projectListAnchors.current[index] = {
+                                      current: null,
+                                    };
+                                  }
+                                  const projectListAnchor =
+                                    projectListAnchors.current[index];
+
                                   return (
                                     <Field data-invalid={isSubFieldInvalid}>
                                       <FieldLabel htmlFor={subField.name}>
-                                        End Date
+                                        Projects
                                       </FieldLabel>
-                                      <Input
-                                        id={`${subField.name}-${index}`}
-                                        name={subField.name}
-                                        value={subField.state.value}
-                                        autoComplete="off"
-                                        onBlur={subField.handleBlur}
-                                        onChange={(e) =>
-                                          subField.handleChange(e.target.value)
+                                      <Combobox
+                                        required
+                                        items={projects
+                                          .map((p) => p.name)
+                                          .sort((a, b) =>
+                                            a.localeCompare(b, "en", {
+                                              sensitivity: "base",
+                                            }),
+                                          )}
+                                        multiple
+                                        value={selectedNames}
+                                        onValueChange={(newNames) => {
+                                          const newIds = newNames
+                                            .map((name) => {
+                                              const project = projects.find(
+                                                (p) =>
+                                                  p.name.toLowerCase() ===
+                                                  name.toLowerCase(),
+                                              );
+                                              return project?.id;
+                                            })
+                                            .filter((id): id is number =>
+                                              Boolean(id),
+                                            );
+                                          subField.handleChange(newIds);
+                                        }}
+                                        disabled={
+                                          isCreatingExperience ||
+                                          isUpdatingExperience
                                         }
-                                        aria-invalid={isSubFieldInvalid}
-                                        type="month"
-                                        className="border-input rounded-md border bg-neutral-950 focus-visible:border-sky-500 focus-visible:ring-0 focus-visible:ring-sky-500"
-                                      />
+                                      >
+                                        <ComboboxChips
+                                          ref={projectListAnchor}
+                                          className="border-input w-full rounded-md border bg-neutral-950 py-2 focus-within:border-sky-500 focus-within:ring-0 focus-within:ring-sky-500"
+                                        >
+                                          <ComboboxValue>
+                                            {(names) => (
+                                              <div className="flex w-full flex-wrap gap-2">
+                                                {names.map((name: string) => (
+                                                  <ComboboxChip
+                                                    key={name}
+                                                    className="rounded-md"
+                                                  >
+                                                    {name}
+                                                  </ComboboxChip>
+                                                ))}
+                                                <ComboboxChipsInput />
+                                              </div>
+                                            )}
+                                          </ComboboxValue>
+                                        </ComboboxChips>
+                                        <ComboboxContent
+                                          anchor={projectListAnchor}
+                                          className="border-input rounded-md border px-1 py-2"
+                                        >
+                                          <ComboboxEmpty>
+                                            No project found.
+                                          </ComboboxEmpty>
+                                          <ComboboxList className="scrollbar-thin scrollbar-thumb-neutral-900 scrollbar-track-neutral-950">
+                                            {(name: string) => (
+                                              <ComboboxItem
+                                                key={name}
+                                                value={name}
+                                                className="rounded-md"
+                                              >
+                                                {name}
+                                              </ComboboxItem>
+                                            )}
+                                          </ComboboxList>
+                                        </ComboboxContent>
+                                      </Combobox>
                                       {isSubFieldInvalid && (
                                         <FieldError
                                           errors={subField.state.meta.errors}
@@ -504,232 +780,9 @@ export function Form({
                                 }}
                               />
                             </div>
-
-                            <FormField
-                              name={`positions[${index}].work_done`}
-                              children={(subField) => {
-                                const isSubFieldInvalid =
-                                  (subField.state.meta.isTouched ||
-                                    subField.form.state.submissionAttempts >
-                                      0) &&
-                                  !subField.state.meta.isValid;
-
-                                const isPreview = previewIndices.has(index);
-                                return (
-                                  <Field data-invalid={isSubFieldInvalid}>
-                                    <div className="flex gap-2">
-                                      <FieldLabel htmlFor={subField.name}>
-                                        Work Done
-                                      </FieldLabel>
-                                      <Button
-                                        variant="outline"
-                                        size="icon-xs"
-                                        onClick={() => togglePreview(index)}
-                                        className="rounded-md"
-                                      >
-                                        {isPreview ? (
-                                          <Edit2 className="size-3" />
-                                        ) : (
-                                          <Projector className="size-3" />
-                                        )}
-                                      </Button>
-                                    </div>
-                                    {isPreview ? (
-                                      <div className="prose prose-invert prose-p:leading-normal prose-p:my-0 h-full min-h-30 w-full max-w-none rounded-md bg-transparent! px-3 py-2 font-mono text-sm! text-inherit! ring ring-white/10 ring-inset">
-                                        <ReactMarkdown
-                                          components={{
-                                            ul: ({ children, className }) => (
-                                              <ul
-                                                className={`list-disc pl-4 ${className ?? ""}`}
-                                              >
-                                                {children}
-                                              </ul>
-                                            ),
-                                            ol: ({
-                                              children,
-                                              className,
-                                              start,
-                                              type,
-                                            }) => (
-                                              <ol
-                                                className={`list-decimal pl-4 ${className ?? ""}`}
-                                                start={start ?? undefined}
-                                                type={
-                                                  type as
-                                                    | "1"
-                                                    | "a"
-                                                    | "A"
-                                                    | "i"
-                                                    | "I"
-                                                    | undefined
-                                                }
-                                              >
-                                                {children}
-                                              </ol>
-                                            ),
-                                            a: ({
-                                              children,
-                                              className,
-                                              href,
-                                              title,
-                                              target,
-                                              rel,
-                                            }) => (
-                                              <a
-                                                className={`underline decoration-emerald-500 underline-offset-2 hover:text-emerald-500 hover:no-underline hover:decoration-white ${className ?? ""}`}
-                                                href={href}
-                                                title={title}
-                                                target={target}
-                                                rel={rel}
-                                              >
-                                                {children}
-                                              </a>
-                                            ),
-                                          }}
-                                        >
-                                          {subField.state.value ||
-                                            "Start typing markdown to see a live preview."}
-                                        </ReactMarkdown>
-                                      </div>
-                                    ) : (
-                                      <Textarea
-                                        id={`${subField.name}-${index}`}
-                                        name={subField.name}
-                                        value={subField.state.value}
-                                        autoComplete="off"
-                                        onBlur={subField.handleBlur}
-                                        onChange={(e) =>
-                                          subField.handleChange(e.target.value)
-                                        }
-                                        aria-invalid={isSubFieldInvalid}
-                                        required
-                                        className="border-input h-full min-h-30 rounded-md border bg-neutral-950 focus-visible:border-sky-500 focus-visible:ring-0 focus-visible:ring-sky-500"
-                                      />
-                                    )}
-                                    {isSubFieldInvalid && (
-                                      <FieldError
-                                        errors={subField.state.meta.errors}
-                                      />
-                                    )}
-                                  </Field>
-                                );
-                              }}
-                            />
-
-                            <FormField
-                              name={`positions[${index}].projects`}
-                              children={(subField) => {
-                                const isSubFieldInvalid =
-                                  (subField.state.meta.isTouched ||
-                                    subField.form.state.submissionAttempts >
-                                      0) &&
-                                  !subField.state.meta.isValid;
-
-                                const selectedNames = (
-                                  subField.state.value || []
-                                )
-                                  .map(
-                                    (id) =>
-                                      projects.find((p) => p.id === id)?.name,
-                                  )
-                                  .filter((n): n is string => Boolean(n));
-
-                                if (!projectListAnchors.current[index]) {
-                                  projectListAnchors.current[index] = {
-                                    current: null,
-                                  };
-                                }
-                                const projectListAnchor =
-                                  projectListAnchors.current[index];
-
-                                return (
-                                  <Field data-invalid={isSubFieldInvalid}>
-                                    <FieldLabel htmlFor={subField.name}>
-                                      Projects
-                                    </FieldLabel>
-                                    <Combobox
-                                      required
-                                      items={projects
-                                        .map((p) => p.name)
-                                        .sort((a, b) =>
-                                          a.localeCompare(b, "en", {
-                                            sensitivity: "base",
-                                          }),
-                                        )}
-                                      multiple
-                                      value={selectedNames}
-                                      onValueChange={(newNames) => {
-                                        const newIds = newNames
-                                          .map((name) => {
-                                            const project = projects.find(
-                                              (p) =>
-                                                p.name.toLowerCase() ===
-                                                name.toLowerCase(),
-                                            );
-                                            return project?.id;
-                                          })
-                                          .filter((id): id is number =>
-                                            Boolean(id),
-                                          );
-                                        subField.handleChange(newIds);
-                                      }}
-                                      disabled={
-                                        isCreatingExperience ||
-                                        isUpdatingExperience
-                                      }
-                                    >
-                                      <ComboboxChips
-                                        ref={projectListAnchor}
-                                        className="border-input w-full rounded-md border bg-neutral-950 py-2 focus-within:border-sky-500 focus-within:ring-0 focus-within:ring-sky-500"
-                                      >
-                                        <ComboboxValue>
-                                          {(names) => (
-                                            <div className="flex w-full flex-wrap gap-2">
-                                              {names.map((name: string) => (
-                                                <ComboboxChip
-                                                  key={name}
-                                                  className="rounded-md"
-                                                >
-                                                  {name}
-                                                </ComboboxChip>
-                                              ))}
-                                              <ComboboxChipsInput />
-                                            </div>
-                                          )}
-                                        </ComboboxValue>
-                                      </ComboboxChips>
-                                      <ComboboxContent
-                                        anchor={projectListAnchor}
-                                        className="border-input rounded-md border px-1 py-2"
-                                      >
-                                        <ComboboxEmpty>
-                                          No project found.
-                                        </ComboboxEmpty>
-                                        <ComboboxList className="scrollbar-thin scrollbar-thumb-neutral-900 scrollbar-track-neutral-950">
-                                          {(name: string) => (
-                                            <ComboboxItem
-                                              key={name}
-                                              value={name}
-                                              className="rounded-md"
-                                            >
-                                              {name}
-                                            </ComboboxItem>
-                                          )}
-                                        </ComboboxList>
-                                      </ComboboxContent>
-                                    </Combobox>
-                                    {isSubFieldInvalid && (
-                                      <FieldError
-                                        errors={subField.state.meta.errors}
-                                      />
-                                    )}
-                                  </Field>
-                                );
-                              }}
-                            />
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 );
@@ -738,18 +791,20 @@ export function Form({
           </FieldGroup>
           <DialogFooter>
             <Field orientation="horizontal" className="justify-end">
-              <DialogClose>
-                <Button
-                  variant="outline"
-                  size="default"
-                  onClick={() => reset()}
-                  className="rounded-md"
-                >
-                  Cancel
-                </Button>
+              <DialogClose
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="default"
+                    onClick={() => resetForm()}
+                    className="rounded-md"
+                  />
+                }
+              >
+                Cancel
               </DialogClose>
               <Button
-                form={formId}
                 type="submit"
                 disabled={isCreatingExperience || isUpdatingExperience}
                 className="rounded-md bg-neutral-950 text-sky-500 hover:bg-sky-500/10 hover:text-sky-600 hover:inset-ring hover:ring-sky-500"
@@ -758,8 +813,8 @@ export function Form({
               </Button>
             </Field>
           </DialogFooter>
-        </DialogContent>
-      </form>
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }

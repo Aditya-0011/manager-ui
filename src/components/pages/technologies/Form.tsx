@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
 
-import { Edit2 } from "lucide-react";
+import { Edit2, Plus } from "lucide-react";
 
 import {
   getTechnologyCategoryLabel,
@@ -55,7 +55,6 @@ type FormProps =
 
 export function Form({ data, isCreating, isUpdating, submit }: FormProps) {
   const [open, setOpen] = useState(false);
-  const formId = data ? `technology-form-${data.id}` : "technology-form-create";
 
   const defaultValues: TechnologyUpdateRequest | TechnologyCreateRequest = data
     ? {
@@ -103,39 +102,49 @@ export function Form({ data, isCreating, isUpdating, submit }: FormProps) {
         if (!isOpen) reset();
       }}
     >
-      <form
-        id={formId}
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleSubmit();
-        }}
-        key={data?.id || "create"}
+      <DialogTrigger
+        render={
+          data ? (
+            <Button
+              aria-label={`Edit ${data.name}`}
+              title={`Edit ${data.name}`}
+              variant="ghost"
+              size="icon-sm"
+              className="rounded-md text-sky-500 hover:bg-sky-500/10 hover:text-sky-400 hover:ring hover:ring-sky-500 pointer-coarse:size-10"
+            />
+          ) : (
+            <Button className="rounded-md bg-sky-500 hover:bg-neutral-950 hover:text-sky-500 hover:ring hover:ring-sky-500" />
+          )
+        }
       >
-        <DialogTrigger
-          render={
-            data ? (
-              <Button
-                aria-label={`Edit ${data.name}`}
-                variant="ghost"
-                size="icon-sm"
-                className="rounded-md text-blue-500 hover:bg-blue-500/10 hover:text-blue-600 hover:ring hover:ring-blue-500"
-              />
-            ) : (
-              <Button className="rounded-md bg-sky-500 hover:bg-neutral-950 hover:text-sky-500 hover:ring hover:ring-sky-500" />
-            )
-          }
-        >
-          {data ? <Edit2 aria-hidden="true" /> : "Add"}
-        </DialogTrigger>
-        <DialogContent
-          className="border border-white bg-neutral-950 sm:max-w-106.25"
-          showCloseButton={false}
+        {data ? (
+          <Edit2 aria-hidden="true" />
+        ) : (
+          <>
+            <Plus aria-hidden="true" /> Add
+          </>
+        )}
+      </DialogTrigger>
+      <DialogContent
+        className="border border-white bg-neutral-950 sm:max-w-106.25"
+        showCloseButton={false}
+      >
+        <form
+          noValidate
+          className="grid gap-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSubmit();
+          }}
         >
           <DialogHeader>
             <DialogTitle>
               {data ? (
                 <>
-                  Update <span className="text-sky-500">{data.name}</span>
+                  Update{" "}
+                  <span className="wrap-anywhere text-sky-500">
+                    {data.name}
+                  </span>
                 </>
               ) : (
                 <>
@@ -301,18 +310,20 @@ export function Form({ data, isCreating, isUpdating, submit }: FormProps) {
           </FieldGroup>
           <DialogFooter>
             <Field orientation="horizontal" className="justify-end">
-              <DialogClose>
-                <Button
-                  variant="outline"
-                  size="default"
-                  onClick={() => reset()}
-                  className="rounded-md"
-                >
-                  Cancel
-                </Button>
+              <DialogClose
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="default"
+                    onClick={() => reset()}
+                    className="rounded-md"
+                  />
+                }
+              >
+                Cancel
               </DialogClose>
               <Button
-                form={formId}
                 type="submit"
                 disabled={isCreating || isUpdating}
                 className="rounded-md bg-neutral-950 text-sky-500 hover:bg-sky-500/10 hover:text-sky-600 hover:inset-ring hover:ring-sky-500"
@@ -321,8 +332,8 @@ export function Form({ data, isCreating, isUpdating, submit }: FormProps) {
               </Button>
             </Field>
           </DialogFooter>
-        </DialogContent>
-      </form>
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }
