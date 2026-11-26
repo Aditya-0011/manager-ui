@@ -47,7 +47,7 @@ const ProjectCard = memo(
     onDeleteProject,
   }: CardProps) => {
     return (
-      <Card className="group mb-4 break-inside-avoid bg-neutral-900 ring ring-white/10 transition-colors contain-content hover:ring-white/30">
+      <Card className="group bg-muted/5 hover:bg-muted/50 mb-4 break-inside-avoid ring ring-white/10 backdrop-blur transition-colors contain-content hover:ring-white/30">
         <div className="flex h-auto w-full overflow-hidden rounded-t-lg border-b">
           <div className="bg-muted/10 flex size-56 flex-1 items-center justify-center p-6 transition-colors group-hover:bg-white/10">
             <img
@@ -180,7 +180,7 @@ const ProjectCard = memo(
                               className="size-full object-contain"
                             />
                           </TooltipTrigger>
-                          <TooltipContent className="bg-neutral-900 text-cyan-400 ring ring-cyan-500">
+                          <TooltipContent className="bg-cyan-500/10 text-cyan-400 ring ring-cyan-500 backdrop-blur-sm">
                             {tech.name}
                           </TooltipContent>
                         </Tooltip>

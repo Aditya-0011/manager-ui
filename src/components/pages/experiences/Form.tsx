@@ -206,7 +206,7 @@ export function Form({
             handleSubmit();
           }}
         >
-          <DialogHeader>
+          <DialogHeader className="backdrop-blur-sm">
             <DialogTitle>
               {experience ? (
                 <>

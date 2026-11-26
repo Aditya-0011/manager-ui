@@ -89,7 +89,7 @@ export function List({
             return (
               <Card
                 key={tech.id}
-                className="group mb-4 break-inside-avoid bg-neutral-900 ring ring-white/10 transition-colors hover:ring-white/30"
+                className="group bg-muted/5 hover:bg-muted/50 mb-4 break-inside-avoid ring ring-white/10 backdrop-blur transition-colors hover:ring-white/30"
               >
                 <div className="flex h-32 w-full overflow-hidden rounded-t-lg border-b">
                   <div className="bg-muted/10 flex flex-1 items-center justify-center p-6 transition-colors group-hover:bg-white/10">

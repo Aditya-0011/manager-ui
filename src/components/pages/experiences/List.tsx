@@ -48,7 +48,7 @@ export function List({
         return (
           <Card
             key={exp.id}
-            className="group mb-4 break-inside-avoid bg-neutral-900 ring ring-white/10 transition-colors hover:ring-white/30"
+            className="group bg-muted/5 hover:bg-muted/50 mb-4 break-inside-avoid ring ring-white/10 backdrop-blur transition-colors hover:ring-white/30"
           >
             <CardContent className="flex flex-1 flex-col gap-3 p-4">
               <div className="flex items-start justify-between gap-3">

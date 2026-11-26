@@ -61,11 +61,11 @@ This section explains how to run the manager UI locally.
 
 Export these variables directly in your shell environment:
 
-| Variable | Description | Required |
-| :--- | :--- | :---: |
-| `VITE_AUTH_API_URL` | Endpoint for the public auth API routes | **Yes** |
-| `VITE_MANAGER_API_URL` | Endpoint for the public manager API routes | **Yes** |
-| `VITE_CONSOLE_URL` | Base URL of the deployed console UI | **Yes** |
+| Variable               | Description                                | Required |
+| :--------------------- | :----------------------------------------- | :------: |
+| `VITE_AUTH_API_URL`    | Endpoint for the public auth API routes    | **Yes**  |
+| `VITE_MANAGER_API_URL` | Endpoint for the public manager API routes | **Yes**  |
+| `VITE_CONSOLE_URL`     | Base URL of the deployed console UI        | **Yes**  |
 
 ### Running locally
 

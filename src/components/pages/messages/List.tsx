@@ -33,7 +33,7 @@ export function List({
       {data.map(({ id, name, email, message, updated_at }) => (
         <Card
           key={id}
-          className="mb-4 break-inside-avoid bg-neutral-900 py-3 ring ring-white/10 transition-colors hover:ring-white/30"
+          className="bg-muted/5 hover:bg-muted/50 mb-4 break-inside-avoid py-3 ring ring-white/10 backdrop-blur transition-colors hover:ring-white/30"
         >
           <CardHeader className="flex flex-row items-start justify-between gap-4 pb-2">
             <div className="min-w-0">
