@@ -3,7 +3,7 @@ import { useForm } from "@tanstack/react-form";
 
 import ReactMarkdown from "react-markdown";
 
-import { Edit2, Plus, Projector } from "lucide-react";
+import { Edit2, Plus, Projector, Save, X } from "lucide-react";
 
 import {
   ProjectCreateRequestSchema,
@@ -45,6 +45,7 @@ import { useComboboxAnchor } from "@/hooks/use-combobox-anchor";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { IconTooltip } from "@/components/IconTooltip";
 import { Textarea } from "@/components/ui/textarea";
 
 type FormProps =
@@ -136,29 +137,30 @@ export function Form({
         if (!isOpen) reset();
       }}
     >
-      <DialogTrigger
-        render={
-          project ? (
-            <Button
-              aria-label={`Edit ${project.name}`}
-              title={`Edit ${project.name}`}
-              variant="ghost"
-              size="icon-sm"
-              className="rounded-md text-sky-500 hover:bg-sky-500/10 hover:text-sky-400 hover:ring hover:ring-sky-500 pointer-coarse:size-10"
-            />
+      <IconTooltip label={project ? "Edit Project" : undefined}>
+        <DialogTrigger
+          render={
+            project ? (
+              <Button
+                aria-label={`Edit ${project.name}`}
+                variant="ghost"
+                size="icon-sm"
+                className="rounded-md text-sky-500 hover:bg-sky-500/10 hover:text-sky-400 hover:ring hover:ring-sky-500 pointer-coarse:size-10"
+              />
+            ) : (
+              <Button className="rounded-md bg-sky-500 hover:bg-neutral-950 hover:text-sky-500 hover:ring hover:ring-sky-500" />
+            )
+          }
+        >
+          {project ? (
+            <Edit2 aria-hidden="true" />
           ) : (
-            <Button className="rounded-md bg-sky-500 hover:bg-neutral-950 hover:text-sky-500 hover:ring hover:ring-sky-500" />
-          )
-        }
-      >
-        {project ? (
-          <Edit2 aria-hidden="true" />
-        ) : (
-          <>
-            <Plus aria-hidden="true" /> Add
-          </>
-        )}
-      </DialogTrigger>
+            <>
+              <Plus aria-hidden="true" /> Add
+            </>
+          )}
+        </DialogTrigger>
+      </IconTooltip>
       <DialogContent
         className="border border-white bg-neutral-950 sm:max-w-200"
         showCloseButton={false}
@@ -232,22 +234,25 @@ export function Form({
                   <Field data-invalid={isInvalid}>
                     <div className="flex gap-2">
                       <FieldLabel htmlFor={field.name}>Description</FieldLabel>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon-xs"
-                        aria-label="Preview markdown"
-                        aria-pressed={preview}
-                        title={preview ? "Edit markdown" : "Preview markdown"}
-                        onClick={() => setPreview(!preview)}
-                        className="rounded-md pointer-coarse:size-9"
+                      <IconTooltip
+                        label={preview ? "Edit Markdown" : "Preview Markdown"}
                       >
-                        {preview ? (
-                          <Edit2 aria-hidden="true" className="size-3" />
-                        ) : (
-                          <Projector aria-hidden="true" className="size-3" />
-                        )}
-                      </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon-xs"
+                          aria-label="Preview markdown"
+                          aria-pressed={preview}
+                          onClick={() => setPreview(!preview)}
+                          className="rounded-md pointer-coarse:size-9"
+                        >
+                          {preview ? (
+                            <Edit2 aria-hidden="true" className="size-3" />
+                          ) : (
+                            <Projector aria-hidden="true" className="size-3" />
+                          )}
+                        </Button>
+                      </IconTooltip>
                     </div>
                     {preview ? (
                       <div className="prose prose-invert prose-p:leading-normal prose-p:my-0 h-full min-h-30 w-full max-w-none rounded-md bg-transparent! px-3 py-2 font-mono text-sm! text-inherit! ring ring-white/10 ring-inset">
@@ -452,7 +457,11 @@ export function Form({
                           {(names) => (
                             <div className="flex w-full flex-wrap gap-2">
                               {names.map((name: string) => (
-                                <ComboboxChip key={name} className="rounded-md">
+                                <ComboboxChip
+                                  key={name}
+                                  className="rounded-md"
+                                  title={name}
+                                >
                                   {name}
                                 </ComboboxChip>
                               ))}
@@ -546,18 +555,20 @@ export function Form({
                     variant="outline"
                     size="default"
                     onClick={() => reset()}
-                    className="rounded-md"
+                    className="flex items-center gap-1.5 rounded-md"
                   />
                 }
               >
+                <X className="size-4" aria-hidden="true" />
                 Cancel
               </DialogClose>
               <Button
                 type="submit"
                 disabled={isCreatingProject || isUpdatingProject}
-                className="rounded-md bg-neutral-950 text-sky-500 hover:bg-sky-500/10 hover:text-sky-600 hover:inset-ring hover:ring-sky-500"
+                className="flex items-center gap-1.5 rounded-md bg-neutral-950 text-sky-500 hover:bg-sky-500/10 hover:text-sky-600 hover:inset-ring hover:ring-sky-500"
               >
-                Save
+                <Save className="size-4" aria-hidden="true" />
+                {isCreatingProject || isUpdatingProject ? "Saving…" : "Save"}
               </Button>
             </Field>
           </DialogFooter>

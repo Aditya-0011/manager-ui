@@ -73,7 +73,7 @@ export function List({
     <div className="flex flex-col gap-4">
       <ListSearch
         label="Search technologies"
-        placeholder="Search technologies..."
+        placeholder="Search technologies…"
         value={search}
         onChange={setSearch}
       />
@@ -82,7 +82,7 @@ export function List({
           No technologies match "{search.trim()}".
         </p>
       ) : (
-        <div className="columns-1 gap-4 pb-4 sm:columns-2 lg:columns-4">
+        <div className="columns-1 gap-4 pb-4 sm:columns-2 lg:columns-3 xl:columns-4">
           {visible.map((tech) => {
             const categoryLabel = getTechnologyCategoryLabel(tech.category);
 

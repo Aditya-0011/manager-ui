@@ -52,7 +52,7 @@ export function List({
     <div className="flex flex-col gap-4">
       <ListSearch
         label="Search projects"
-        placeholder="Search projects..."
+        placeholder="Search projects…"
         value={search}
         onChange={setSearch}
       />
@@ -61,7 +61,7 @@ export function List({
           No projects match "{search.trim()}".
         </p>
       ) : (
-        <div className="transform-[translateZ(0)] columns-1 gap-4 pb-4 backface-hidden sm:columns-2 lg:columns-4">
+        <div className="transform-[translateZ(0)] columns-1 gap-4 pb-4 backface-hidden sm:columns-2 lg:columns-3 xl:columns-4">
           {visible.map((project) => (
             <ProjectCard
               key={project.id}

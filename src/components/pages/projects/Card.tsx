@@ -16,6 +16,7 @@ import {
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { IconTooltip } from "@/components/IconTooltip";
 import {
   Tooltip,
   TooltipTrigger,
@@ -72,42 +73,44 @@ const ProjectCard = memo(
             </h2>
             <div className="flex items-center justify-between gap-1">
               {project.github_url && (
-                <Button
-                  variant="link"
-                  size="icon-sm"
-                  className="hover:text-blue-600"
-                  title={project.github_url}
-                  aria-label={`GitHub repository: ${project.name}`}
-                  nativeButton={false}
-                  render={
-                    <a
-                      href={project.github_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    />
-                  }
-                >
-                  <Github aria-hidden="true" />
-                </Button>
+                <IconTooltip label="Open Repository">
+                  <Button
+                    variant="link"
+                    size="icon-sm"
+                    className="hover:text-blue-600"
+                    aria-label={`GitHub repository: ${project.name}`}
+                    nativeButton={false}
+                    render={
+                      <a
+                        href={project.github_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      />
+                    }
+                  >
+                    <Github aria-hidden="true" />
+                  </Button>
+                </IconTooltip>
               )}
               {project.project_url && (
-                <Button
-                  variant="link"
-                  size="icon-sm"
-                  className="hover:text-blue-600"
-                  title={project.project_url}
-                  aria-label={`Live project: ${project.name}`}
-                  nativeButton={false}
-                  render={
-                    <a
-                      href={project.project_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    />
-                  }
-                >
-                  <Globe aria-hidden="true" />
-                </Button>
+                <IconTooltip label="Open Live Site">
+                  <Button
+                    variant="link"
+                    size="icon-sm"
+                    className="hover:text-blue-600"
+                    aria-label={`Live project: ${project.name}`}
+                    nativeButton={false}
+                    render={
+                      <a
+                        href={project.project_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      />
+                    }
+                  >
+                    <Globe aria-hidden="true" />
+                  </Button>
+                </IconTooltip>
               )}
             </div>
           </div>
@@ -180,7 +183,7 @@ const ProjectCard = memo(
                               className="size-full object-contain"
                             />
                           </TooltipTrigger>
-                          <TooltipContent className="bg-cyan-500/10 text-cyan-400 ring ring-cyan-500 backdrop-blur-sm">
+                          <TooltipContent className="bg-cyan-500/10 text-cyan-400 ring ring-cyan-500 backdrop-blur-sm [&>[data-side]]:bg-cyan-500 [&>[data-side]]:fill-cyan-500">
                             {tech.name}
                           </TooltipContent>
                         </Tooltip>

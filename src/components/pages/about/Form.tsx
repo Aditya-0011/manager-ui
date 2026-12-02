@@ -1,4 +1,5 @@
 import { useForm } from "@tanstack/react-form";
+import { Save } from "lucide-react";
 
 import ReactMarkdown from "react-markdown";
 
@@ -91,10 +92,11 @@ export function Form({ data }: { data: UserDetailsResponse }) {
         <Button
           form="about-form"
           type="submit"
-          className="rounded-md bg-sky-500 hover:bg-neutral-950 hover:text-sky-500 hover:ring hover:ring-sky-500"
+          className="flex items-center gap-1.5 rounded-md bg-sky-500 hover:bg-neutral-950 hover:text-sky-500 hover:ring hover:ring-sky-500"
           disabled={isPending}
         >
-          {isPending ? "Saving..." : "Save"}
+          <Save className="size-4" aria-hidden="true" />
+          {isPending ? "Saving…" : "Save"}
         </Button>
       </div>
 
@@ -127,7 +129,7 @@ export function Form({ data }: { data: UserDetailsResponse }) {
                           field.handleChange(event.target.value)
                         }
                         aria-invalid={isInvalid}
-                        placeholder="Type markdown here..."
+                        placeholder="Type markdown here…"
                         className="border-input h-full min-h-90 rounded-md border bg-transparent font-mono text-inherit focus-visible:border-sky-500 focus-visible:ring-0 focus-visible:ring-sky-500"
                       />
                       {isInvalid && (
@@ -233,7 +235,7 @@ export function Form({ data }: { data: UserDetailsResponse }) {
                           field.handleChange(event.target.value)
                         }
                         aria-invalid={isInvalid}
-                        placeholder="Type image URL here..."
+                        placeholder="Type image URL here…"
                         className="border-input rounded-md border bg-transparent! font-mono text-inherit! focus-visible:border-sky-500 focus-visible:ring-0 focus-visible:ring-sky-500"
                       />
                       {isInvalid && (
@@ -304,6 +306,12 @@ export function Form({ data }: { data: UserDetailsResponse }) {
                   >
                     <SelectTrigger
                       id={field.name}
+                      title={
+                        modelOptions.find(
+                          (option) =>
+                            option.value === (field.state.value || CHAT_OFF),
+                        )?.label
+                      }
                       className="border-input w-full rounded-md border bg-neutral-950 focus-visible:border-sky-500 focus-visible:ring-0 focus-visible:ring-sky-500 md:max-w-md"
                     >
                       <SelectValue />

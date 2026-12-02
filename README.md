@@ -26,7 +26,8 @@ This section explains the technologies and physical layout of the manager UI.
 - `src/`: React component source code
 - `index.html`: Application entrypoint template
 - `package.json`: Dependencies and scripts
-- `vite.config.ts`: Vite configuration
+- `vite.config.ts`: Vite configuration; fails the build when a required variable is missing or invalid
+- `env.config.ts`: Required environment variables and their check, shared by `vite.config.ts` and `src/lib/env.ts`
 
 ## Features
 
@@ -37,7 +38,7 @@ This section outlines the capabilities of the manager UI.
 - **Reactive data**: Uses TanStack Query to provide caching, background data synchronization, and invalidation after mutations.
 - **Search**: Client-side search on the Technologies and Projects lists.
 - **Chatbot model**: A dropdown on the About page picks which AI Gateway model the Portfolio chat uses, or turns the chat off.
-- **Type-safe validation**: Forms and API responses validate strictly on the client side using `zod`.
+- **Type-safe validation**: Forms validate on the client with `zod`; API responses are typed but not runtime-validated.
 
 ## Platform routing
 
@@ -59,7 +60,7 @@ This section explains how to run the manager UI locally.
 
 ### Configuration
 
-Export these variables directly in your shell environment:
+Export these variables directly in your shell environment (see `.env.sample`):
 
 | Variable               | Description                                | Required |
 | :--------------------- | :----------------------------------------- | :------: |

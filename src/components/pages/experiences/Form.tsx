@@ -3,7 +3,7 @@ import { useForm } from "@tanstack/react-form";
 
 import ReactMarkdown from "react-markdown";
 
-import { Edit2, Plus, X, Projector } from "lucide-react";
+import { Edit2, Plus, X, Projector, Save } from "lucide-react";
 
 import {
   ExperienceCreateRequestSchema,
@@ -46,6 +46,7 @@ import {
 import { useComboboxAnchor } from "@/hooks/use-combobox-anchor";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { IconTooltip } from "@/components/IconTooltip";
 import { Textarea } from "@/components/ui/textarea";
 
 type FormProps =
@@ -171,29 +172,30 @@ export function Form({
         if (!isOpen) resetForm();
       }}
     >
-      <DialogTrigger
-        render={
-          experience ? (
-            <Button
-              aria-label={`Edit ${experience.company}`}
-              title={`Edit ${experience.company}`}
-              variant="ghost"
-              size="icon-sm"
-              className="rounded-md text-sky-500 hover:bg-sky-500/10 hover:text-sky-400 hover:ring hover:ring-sky-500 pointer-coarse:size-10"
-            />
+      <IconTooltip label={experience ? "Edit Experience" : undefined}>
+        <DialogTrigger
+          render={
+            experience ? (
+              <Button
+                aria-label={`Edit ${experience.company}`}
+                variant="ghost"
+                size="icon-sm"
+                className="rounded-md text-sky-500 hover:bg-sky-500/10 hover:text-sky-400 hover:ring hover:ring-sky-500 pointer-coarse:size-10"
+              />
+            ) : (
+              <Button className="rounded-md bg-sky-500 hover:bg-neutral-950 hover:text-sky-500 hover:ring hover:ring-sky-500" />
+            )
+          }
+        >
+          {experience ? (
+            <Edit2 aria-hidden="true" />
           ) : (
-            <Button className="rounded-md bg-sky-500 hover:bg-neutral-950 hover:text-sky-500 hover:ring hover:ring-sky-500" />
-          )
-        }
-      >
-        {experience ? (
-          <Edit2 aria-hidden="true" />
-        ) : (
-          <>
-            <Plus aria-hidden="true" /> Add
-          </>
-        )}
-      </DialogTrigger>
+            <>
+              <Plus aria-hidden="true" /> Add
+            </>
+          )}
+        </DialogTrigger>
+      </IconTooltip>
       <DialogContent
         className="border border-white bg-neutral-950 sm:max-w-200"
         showCloseButton={false}
@@ -307,7 +309,11 @@ export function Form({
                           {(names) => (
                             <div className="flex w-full flex-wrap gap-2">
                               {names.map((name: string) => (
-                                <ComboboxChip key={name} className="rounded-md">
+                                <ComboboxChip
+                                  key={name}
+                                  className="rounded-md"
+                                  title={name}
+                                >
                                   {name}
                                 </ComboboxChip>
                               ))}
@@ -356,36 +362,40 @@ export function Form({
                   <div className="flex flex-col gap-4">
                     <div className="flex items-center justify-between pr-0.5">
                       <FieldLabel htmlFor={field.name}>Positions</FieldLabel>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon-xs"
-                        aria-label="Add position"
-                        title="Add position"
-                        onClick={() => {
-                          setRowKeys((prev) => [...prev, crypto.randomUUID()]);
-                          field.pushValue(
-                            experience
-                              ? {
-                                  role: "",
-                                  start: "",
-                                  end: "",
-                                  work_done: "",
-                                  projects: [],
-                                }
-                              : {
-                                  role: "",
-                                  start: "",
-                                  end: "",
-                                  work_done: "",
-                                  projects: [],
-                                },
-                          );
-                        }}
-                        className="rounded-md text-xs text-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-600 hover:ring hover:ring-emerald-500 pointer-coarse:size-9"
-                      >
-                        <Plus aria-hidden="true" className="size-3" />
-                      </Button>
+                      <IconTooltip label="Add Position">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon-xs"
+                          aria-label="Add position"
+                          onClick={() => {
+                            setRowKeys((prev) => [
+                              ...prev,
+                              crypto.randomUUID(),
+                            ]);
+                            field.pushValue(
+                              experience
+                                ? {
+                                    role: "",
+                                    start: "",
+                                    end: "",
+                                    work_done: "",
+                                    projects: [],
+                                  }
+                                : {
+                                    role: "",
+                                    start: "",
+                                    end: "",
+                                    work_done: "",
+                                    projects: [],
+                                  },
+                            );
+                          }}
+                          className="rounded-md text-xs text-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-600 hover:ring hover:ring-emerald-500 pointer-coarse:size-9"
+                        >
+                          <Plus aria-hidden="true" className="size-3" />
+                        </Button>
+                      </IconTooltip>
                     </div>
 
                     {isInvalid && (
@@ -401,30 +411,31 @@ export function Form({
                             className="relative rounded-md border border-neutral-800 bg-neutral-900/50 p-4"
                           >
                             <div className="absolute top-2 right-2">
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon-xs"
-                                aria-label={`Remove position ${index + 1}`}
-                                title={`Remove position ${index + 1}`}
-                                onClick={() => {
-                                  setRowKeys((prev) =>
-                                    prev.filter((_, i) => i !== index),
-                                  );
-                                  setPreviewKeys((prev) => {
-                                    const next = new Set(prev);
-                                    next.delete(rowKey);
-                                    return next;
-                                  });
-                                  field.removeValue(index);
-                                }}
-                                className="rounded-md text-xs text-red-500 hover:bg-red-500/10 hover:text-red-600 hover:ring hover:ring-red-500 pointer-coarse:size-9"
-                              >
-                                <X aria-hidden="true" className="size-3" />
-                              </Button>
+                              <IconTooltip label="Remove Position">
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon-xs"
+                                  aria-label={`Remove position ${index + 1}`}
+                                  onClick={() => {
+                                    setRowKeys((prev) =>
+                                      prev.filter((_, i) => i !== index),
+                                    );
+                                    setPreviewKeys((prev) => {
+                                      const next = new Set(prev);
+                                      next.delete(rowKey);
+                                      return next;
+                                    });
+                                    field.removeValue(index);
+                                  }}
+                                  className="rounded-md text-xs text-red-500 hover:bg-red-500/10 hover:text-red-600 hover:ring hover:ring-red-500 pointer-coarse:size-9"
+                                >
+                                  <X aria-hidden="true" className="size-3" />
+                                </Button>
+                              </IconTooltip>
                             </div>
 
-                            <div className="grid gap-4">
+                            <div className="grid grid-cols-1 gap-4">
                               <FormField
                                 name={`positions[${index}].role`}
                                 children={(subField) => {
@@ -462,7 +473,7 @@ export function Form({
                                 }}
                               />
 
-                              <div className="grid grid-cols-2 gap-4">
+                              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <FormField
                                   name={`positions[${index}].start`}
                                   children={(subField) => {
@@ -557,32 +568,37 @@ export function Form({
                                         <FieldLabel htmlFor={subField.name}>
                                           Work Done
                                         </FieldLabel>
-                                        <Button
-                                          type="button"
-                                          variant="outline"
-                                          size="icon-xs"
-                                          aria-label="Preview markdown"
-                                          aria-pressed={isPreview}
-                                          title={
+                                        <IconTooltip
+                                          label={
                                             isPreview
-                                              ? "Edit markdown"
-                                              : "Preview markdown"
+                                              ? "Edit Markdown"
+                                              : "Preview Markdown"
                                           }
-                                          onClick={() => togglePreview(rowKey)}
-                                          className="rounded-md pointer-coarse:size-9"
                                         >
-                                          {isPreview ? (
-                                            <Edit2
-                                              aria-hidden="true"
-                                              className="size-3"
-                                            />
-                                          ) : (
-                                            <Projector
-                                              aria-hidden="true"
-                                              className="size-3"
-                                            />
-                                          )}
-                                        </Button>
+                                          <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="icon-xs"
+                                            aria-label="Preview markdown"
+                                            aria-pressed={isPreview}
+                                            onClick={() =>
+                                              togglePreview(rowKey)
+                                            }
+                                            className="rounded-md pointer-coarse:size-9"
+                                          >
+                                            {isPreview ? (
+                                              <Edit2
+                                                aria-hidden="true"
+                                                className="size-3"
+                                              />
+                                            ) : (
+                                              <Projector
+                                                aria-hidden="true"
+                                                className="size-3"
+                                              />
+                                            )}
+                                          </Button>
+                                        </IconTooltip>
                                       </div>
                                       {isPreview ? (
                                         <div className="prose prose-invert prose-p:leading-normal prose-p:my-0 h-full min-h-30 w-full max-w-none rounded-md bg-transparent! px-3 py-2 font-mono text-sm! text-inherit! ring ring-white/10 ring-inset">
@@ -741,6 +757,7 @@ export function Form({
                                                   <ComboboxChip
                                                     key={name}
                                                     className="rounded-md"
+                                                    title={name}
                                                   >
                                                     {name}
                                                   </ComboboxChip>
@@ -798,18 +815,22 @@ export function Form({
                     variant="outline"
                     size="default"
                     onClick={() => resetForm()}
-                    className="rounded-md"
+                    className="flex items-center gap-1.5 rounded-md"
                   />
                 }
               >
+                <X className="size-4" aria-hidden="true" />
                 Cancel
               </DialogClose>
               <Button
                 type="submit"
                 disabled={isCreatingExperience || isUpdatingExperience}
-                className="rounded-md bg-neutral-950 text-sky-500 hover:bg-sky-500/10 hover:text-sky-600 hover:inset-ring hover:ring-sky-500"
+                className="flex items-center gap-1.5 rounded-md bg-neutral-950 text-sky-500 hover:bg-sky-500/10 hover:text-sky-600 hover:inset-ring hover:ring-sky-500"
               >
-                Save
+                <Save className="size-4" aria-hidden="true" />
+                {isCreatingExperience || isUpdatingExperience
+                  ? "Saving…"
+                  : "Save"}
               </Button>
             </Field>
           </DialogFooter>

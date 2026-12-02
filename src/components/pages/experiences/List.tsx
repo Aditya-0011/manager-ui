@@ -43,7 +43,7 @@ export function List({
   }
 
   return (
-    <div className="columns-1 gap-4 pb-4 sm:columns-2 lg:columns-4">
+    <div className="columns-1 gap-4 pb-4 sm:columns-2 lg:columns-3 xl:columns-4">
       {experiences.map((exp) => {
         return (
           <Card

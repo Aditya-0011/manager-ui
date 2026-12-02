@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
 
-import { Edit2, Plus } from "lucide-react";
+import { Edit2, Plus, Save, X } from "lucide-react";
 
 import {
   getTechnologyCategoryLabel,
@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { IconTooltip } from "@/components/IconTooltip";
 
 type FormProps =
   | {
@@ -102,29 +103,30 @@ export function Form({ data, isCreating, isUpdating, submit }: FormProps) {
         if (!isOpen) reset();
       }}
     >
-      <DialogTrigger
-        render={
-          data ? (
-            <Button
-              aria-label={`Edit ${data.name}`}
-              title={`Edit ${data.name}`}
-              variant="ghost"
-              size="icon-sm"
-              className="rounded-md text-sky-500 hover:bg-sky-500/10 hover:text-sky-400 hover:ring hover:ring-sky-500 pointer-coarse:size-10"
-            />
+      <IconTooltip label={data ? "Edit Technology" : undefined}>
+        <DialogTrigger
+          render={
+            data ? (
+              <Button
+                aria-label={`Edit ${data.name}`}
+                variant="ghost"
+                size="icon-sm"
+                className="rounded-md text-sky-500 hover:bg-sky-500/10 hover:text-sky-400 hover:ring hover:ring-sky-500 pointer-coarse:size-10"
+              />
+            ) : (
+              <Button className="rounded-md bg-sky-500 hover:bg-neutral-950 hover:text-sky-500 hover:ring hover:ring-sky-500" />
+            )
+          }
+        >
+          {data ? (
+            <Edit2 aria-hidden="true" />
           ) : (
-            <Button className="rounded-md bg-sky-500 hover:bg-neutral-950 hover:text-sky-500 hover:ring hover:ring-sky-500" />
-          )
-        }
-      >
-        {data ? (
-          <Edit2 aria-hidden="true" />
-        ) : (
-          <>
-            <Plus aria-hidden="true" /> Add
-          </>
-        )}
-      </DialogTrigger>
+            <>
+              <Plus aria-hidden="true" /> Add
+            </>
+          )}
+        </DialogTrigger>
+      </IconTooltip>
       <DialogContent
         className="border border-white bg-neutral-950 sm:max-w-106.25"
         showCloseButton={false}
@@ -317,18 +319,20 @@ export function Form({ data, isCreating, isUpdating, submit }: FormProps) {
                     variant="outline"
                     size="default"
                     onClick={() => reset()}
-                    className="rounded-md"
+                    className="flex items-center gap-1.5 rounded-md"
                   />
                 }
               >
+                <X className="size-4" aria-hidden="true" />
                 Cancel
               </DialogClose>
               <Button
                 type="submit"
                 disabled={isCreating || isUpdating}
-                className="rounded-md bg-neutral-950 text-sky-500 hover:bg-sky-500/10 hover:text-sky-600 hover:inset-ring hover:ring-sky-500"
+                className="flex items-center gap-1.5 rounded-md bg-neutral-950 text-sky-500 hover:bg-sky-500/10 hover:text-sky-600 hover:inset-ring hover:ring-sky-500"
               >
-                Save
+                <Save className="size-4" aria-hidden="true" />
+                {isCreating || isUpdating ? "Saving…" : "Save"}
               </Button>
             </Field>
           </DialogFooter>
