@@ -72,10 +72,27 @@ export const TechnologyCategory = {
   Tool: 5,
   Academics: 6,
   None: 7,
+  Apis: 8,
+  Cloud: 9,
+  Other: 10,
 } as const;
 
 export type TechnologyCategory =
   (typeof TechnologyCategory)[keyof typeof TechnologyCategory];
+
+export const TECHNOLOGY_CATEGORY_OPTIONS = [
+  TechnologyCategory.Language,
+  TechnologyCategory.Frontend,
+  TechnologyCategory.Backend,
+  TechnologyCategory.Db,
+  TechnologyCategory.Apis,
+  TechnologyCategory.Cloud,
+  TechnologyCategory.Tool,
+  TechnologyCategory.Other,
+] as const;
+
+export type TechnologyCategoryOption =
+  (typeof TECHNOLOGY_CATEGORY_OPTIONS)[number];
 
 export const TechnologyCategorySchema = z.union(
   [
@@ -87,12 +104,15 @@ export const TechnologyCategorySchema = z.union(
     z.literal(TechnologyCategory.Tool),
     z.literal(TechnologyCategory.Academics),
     z.literal(TechnologyCategory.None),
+    z.literal(TechnologyCategory.Apis),
+    z.literal(TechnologyCategory.Cloud),
+    z.literal(TechnologyCategory.Other),
   ],
   { error: "Invalid technology category" },
 );
 
 const TechnologyCategoryRequestSchema = TechnologyCategorySchema.refine(
-  (value) => value > TechnologyCategory.Invalid,
+  (value) => (TECHNOLOGY_CATEGORY_OPTIONS as readonly number[]).includes(value),
   { error: "Category is required" },
 );
 
@@ -105,17 +125,61 @@ export const getTechnologyCategoryLabel = (
     case TechnologyCategory.Backend:
       return "Backend";
     case TechnologyCategory.Db:
-      return "Database";
+      return "Data & Messaging";
     case TechnologyCategory.Language:
       return "Language";
     case TechnologyCategory.Tool:
-      return "Tool";
-    case TechnologyCategory.Academics:
-      return "Academics";
-    case TechnologyCategory.None:
-      return "None";
+      return "DevOps & Tooling";
+    case TechnologyCategory.Apis:
+      return "APIs & Protocols";
+    case TechnologyCategory.Cloud:
+      return "Cloud & Hosting";
     default:
-      return "Invalid";
+      return "Other";
+  }
+};
+
+export const TechnologyVisibility = {
+  Invalid: 0,
+  Shown: 1,
+  Academic: 2,
+  Hidden: 3,
+} as const;
+
+export type TechnologyVisibility =
+  (typeof TechnologyVisibility)[keyof typeof TechnologyVisibility];
+
+export const TECHNOLOGY_VISIBILITY_OPTIONS = [
+  TechnologyVisibility.Shown,
+  TechnologyVisibility.Academic,
+  TechnologyVisibility.Hidden,
+] as const;
+
+export const TechnologyVisibilitySchema = z.union(
+  [
+    z.literal(TechnologyVisibility.Invalid),
+    z.literal(TechnologyVisibility.Shown),
+    z.literal(TechnologyVisibility.Academic),
+    z.literal(TechnologyVisibility.Hidden),
+  ],
+  { error: "Invalid technology visibility" },
+);
+
+const TechnologyVisibilityRequestSchema = TechnologyVisibilitySchema.refine(
+  (value) => value > TechnologyVisibility.Invalid,
+  { error: "Visibility is required" },
+);
+
+export const getTechnologyVisibilityLabel = (
+  visibility: TechnologyVisibility,
+): string => {
+  switch (visibility) {
+    case TechnologyVisibility.Academic:
+      return "Academic";
+    case TechnologyVisibility.Hidden:
+      return "Hidden";
+    default:
+      return "Shown";
   }
 };
 
@@ -132,6 +196,7 @@ export const TechnologySchema = z.object({
   image_url: httpUrl(),
   fallback_image_url: httpUrl(),
   category: TechnologyCategorySchema,
+  visibility: TechnologyVisibilitySchema,
   updated_at: GrpcTimeSchema,
 });
 export type Technology = z.infer<typeof TechnologySchema>;
@@ -162,6 +227,7 @@ export const TechnologyCreateRequestSchema = z.object({
     .max(255, "Fallback Image Url can be at most 255 characters long")
     .and(httpUrl("Must be a valid http(s) URL")),
   category: TechnologyCategoryRequestSchema,
+  visibility: TechnologyVisibilityRequestSchema,
 });
 export type TechnologyCreateRequest = z.infer<
   typeof TechnologyCreateRequestSchema
@@ -187,6 +253,7 @@ export const TechnologyUpdateRequestSchema = z.object({
     .max(255, "Fallback Image Url can be at most 255 characters long")
     .and(httpUrl("Must be a valid http(s) URL")),
   category: TechnologyCategoryRequestSchema,
+  visibility: TechnologyVisibilityRequestSchema,
 });
 export type TechnologyUpdateRequest = z.infer<
   typeof TechnologyUpdateRequestSchema

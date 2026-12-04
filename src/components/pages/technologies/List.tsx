@@ -1,7 +1,13 @@
 import { useState } from "react";
 
+import { EyeOff, GraduationCap } from "lucide-react";
+
 import {
   getTechnologyCategoryLabel,
+  getTechnologyVisibilityLabel,
+  TECHNOLOGY_CATEGORY_OPTIONS,
+  TechnologyCategory,
+  TechnologyVisibility,
   type Technology,
   type TechnologyUpdateRequest,
   type DeleteRequest,
@@ -35,21 +41,28 @@ export function List({
 
   const categoryStyles = (x: number): string => {
     switch (x) {
-      case 1:
-        return "bg-blue-500/10 text-blue-400 ring-blue-500";
-      case 2:
-        return "bg-purple-500/10 text-purple-400 ring-purple-500";
-      case 3:
-        return "bg-sky-500/10 text-sky-400 ring-sky-500";
-      case 4:
+      case TechnologyCategory.Language:
         return "bg-indigo-500/10 text-indigo-400 ring-indigo-500";
-      case 5:
+      case TechnologyCategory.Frontend:
+        return "bg-blue-500/10 text-blue-400 ring-blue-500";
+      case TechnologyCategory.Backend:
+        return "bg-purple-500/10 text-purple-400 ring-purple-500";
+      case TechnologyCategory.Db:
+        return "bg-sky-500/10 text-sky-400 ring-sky-500";
+      case TechnologyCategory.Apis:
+        return "bg-teal-500/10 text-teal-400 ring-teal-500";
+      case TechnologyCategory.Cloud:
+        return "bg-emerald-500/10 text-emerald-400 ring-emerald-500";
+      case TechnologyCategory.Tool:
         return "bg-orange-500/10 text-orange-400 ring-orange-500";
-      case 6:
-        return "bg-yellow-500/10 text-yellow-400 ring-yellow-500";
       default:
         return "bg-gray-500/10 text-gray-400 ring-gray-500";
     }
+  };
+
+  const categoryOrder = (x: number): number => {
+    const index = (TECHNOLOGY_CATEGORY_OPTIONS as readonly number[]).indexOf(x);
+    return index === -1 ? TECHNOLOGY_CATEGORY_OPTIONS.length : index;
   };
 
   if (technologies.length === 0) {
@@ -61,13 +74,21 @@ export function List({
   }
 
   const query = search.trim().toLowerCase();
-  const visible = query
-    ? technologies.filter((tech) =>
-        [tech.name, getTechnologyCategoryLabel(tech.category)].some((text) =>
-          text.toLowerCase().includes(query),
-        ),
-      )
-    : technologies;
+  const visible = [
+    ...(query
+      ? technologies.filter((tech) =>
+          [
+            tech.name,
+            getTechnologyCategoryLabel(tech.category),
+            getTechnologyVisibilityLabel(tech.visibility),
+          ].some((text) => text.toLowerCase().includes(query)),
+        )
+      : technologies),
+  ].sort(
+    (a, b) =>
+      categoryOrder(a.category) - categoryOrder(b.category) ||
+      a.name.localeCompare(b.name),
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -137,12 +158,31 @@ export function List({
                     <h3 className="min-w-0 text-lg leading-tight font-semibold tracking-tight wrap-anywhere">
                       {tech.name}
                     </h3>
-                    <Badge
-                      variant="outline"
-                      className={`shrink-0 px-1.5 py-0.5 text-[11px] tracking-wider uppercase ring ${categoryStyles(tech.category)}`}
-                    >
-                      {categoryLabel}
-                    </Badge>
+                    <div className="flex shrink-0 flex-col items-end gap-1.5">
+                      <Badge
+                        variant="outline"
+                        className={`px-1.5 py-0.5 text-[11px] tracking-wider uppercase ring ${categoryStyles(tech.category)}`}
+                      >
+                        {categoryLabel}
+                      </Badge>
+                      {tech.visibility === TechnologyVisibility.Academic ? (
+                        <Badge
+                          variant="outline"
+                          className="bg-yellow-500/10 px-1.5 py-0.5 text-[11px] tracking-wider text-yellow-400 uppercase ring ring-yellow-500"
+                        >
+                          <GraduationCap aria-hidden="true" />
+                          Academic
+                        </Badge>
+                      ) : tech.visibility === TechnologyVisibility.Hidden ? (
+                        <Badge
+                          variant="outline"
+                          className="bg-neutral-500/10 px-1.5 py-0.5 text-[11px] tracking-wider text-neutral-400 uppercase ring ring-neutral-500"
+                        >
+                          <EyeOff aria-hidden="true" />
+                          Hidden
+                        </Badge>
+                      ) : null}
+                    </div>
                   </div>
                 </CardContent>
 

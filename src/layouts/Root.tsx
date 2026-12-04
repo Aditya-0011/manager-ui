@@ -1,5 +1,10 @@
 import { Suspense, useEffect } from "react";
-import { Outlet, useLocation, useSearchParams } from "react-router";
+import {
+  getRouteApi,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from "@tanstack/react-router";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { loginUrl } from "@/lib/env";
@@ -16,25 +21,27 @@ import {
   SidebarInset,
 } from "@/components/ui/sidebar";
 
+const route = getRouteApi("/_app");
+
 export function RootLayout() {
   const { isAuthenticated, isVerifying, identity, access } = useAuth();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { pathname, search } = useLocation();
-  const hasAuthParam = searchParams.has("auth");
+  const navigate = useNavigate();
+  const hasAuthParam = route.useSearch({
+    select: (search) => search.auth !== undefined,
+  });
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const search = useLocation({ select: (location) => location.searchStr });
   const mustLeave =
     !isVerifying && (!isAuthenticated || access === "password-change");
 
   useEffect(() => {
     if (isVerifying || !hasAuthParam) return;
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        next.delete("auth");
-        return next;
-      },
-      { replace: true },
-    );
-  }, [isVerifying, hasAuthParam, setSearchParams]);
+    void navigate({
+      to: ".",
+      search: (prev) => ({ ...prev, auth: undefined }),
+      replace: true,
+    });
+  }, [isVerifying, hasAuthParam, navigate]);
 
   useEffect(() => {
     if (!mustLeave) return;

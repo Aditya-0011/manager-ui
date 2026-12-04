@@ -5,7 +5,11 @@ import { Edit2, Plus, Save, X } from "lucide-react";
 
 import {
   getTechnologyCategoryLabel,
+  getTechnologyVisibilityLabel,
+  TECHNOLOGY_CATEGORY_OPTIONS,
+  TECHNOLOGY_VISIBILITY_OPTIONS,
   TechnologyCategory,
+  TechnologyVisibility,
   TechnologyCreateRequestSchema,
   TechnologyUpdateRequestSchema,
   type Technology,
@@ -25,6 +29,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   Field,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -64,12 +69,14 @@ export function Form({ data, isCreating, isUpdating, submit }: FormProps) {
         image_url: data.image_url,
         fallback_image_url: data.fallback_image_url,
         category: data.category,
+        visibility: data.visibility || TechnologyVisibility.Shown,
       }
     : {
         name: "",
         image_url: "",
         fallback_image_url: "",
-        category: 7 as TechnologyCategory,
+        category: TechnologyCategory.Invalid as TechnologyCategory,
+        visibility: TechnologyVisibility.Shown as TechnologyVisibility,
       };
   const {
     Field: FormField,
@@ -275,7 +282,10 @@ export function Form({ data, isCreating, isUpdating, submit }: FormProps) {
                       >
                         <SelectValue>
                           {(val: string | null) =>
-                            val
+                            val &&
+                            (
+                              TECHNOLOGY_CATEGORY_OPTIONS as readonly number[]
+                            ).includes(Number(val))
                               ? getTechnologyCategoryLabel(
                                   Number(val) as TechnologyCategory,
                                 )
@@ -284,24 +294,77 @@ export function Form({ data, isCreating, isUpdating, submit }: FormProps) {
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent className="border-input rounded-md border px-1 py-2">
-                        {Object.entries(TechnologyCategory)
-                          .filter(
-                            ([name]) =>
-                              isNaN(Number(name)) && name !== "Invalid",
-                          )
-                          .map(([name, value]) => (
-                            <SelectItem
-                              key={name}
-                              value={value.toString()}
-                              className="rounded-md"
-                            >
-                              {getTechnologyCategoryLabel(
-                                value as TechnologyCategory,
-                              )}
-                            </SelectItem>
-                          ))}
+                        {TECHNOLOGY_CATEGORY_OPTIONS.map((value) => (
+                          <SelectItem
+                            key={value}
+                            value={value.toString()}
+                            className="rounded-md"
+                          >
+                            {getTechnologyCategoryLabel(value)}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
+                    {isInvalid && (
+                      <FieldError errors={field.state.meta.errors} />
+                    )}
+                  </Field>
+                );
+              }}
+            />
+            <FormField
+              name="visibility"
+              children={(field) => {
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid;
+
+                return (
+                  <Field data-invalid={isInvalid}>
+                    <FieldLabel htmlFor={field.name}>Visibility</FieldLabel>
+                    <Select
+                      name={field.name}
+                      value={field.state.value.toString()}
+                      onValueChange={(value) => {
+                        field.handleChange(
+                          Number(value) as TechnologyVisibility,
+                        );
+                      }}
+                      disabled={isCreating || isUpdating}
+                      aria-invalid={isInvalid}
+                      required
+                    >
+                      <SelectTrigger
+                        id={field.name}
+                        aria-describedby={`${field.name}-description`}
+                        className="border-input w-full rounded-md border bg-neutral-950 focus-visible:border-sky-500 focus-visible:ring-0 focus-visible:ring-sky-500"
+                      >
+                        <SelectValue>
+                          {(val: string | null) =>
+                            val && Number(val) > TechnologyVisibility.Invalid
+                              ? getTechnologyVisibilityLabel(
+                                  Number(val) as TechnologyVisibility,
+                                )
+                              : "Select Visibility"
+                          }
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent className="border-input rounded-md border px-1 py-2">
+                        {TECHNOLOGY_VISIBILITY_OPTIONS.map((value) => (
+                          <SelectItem
+                            key={value}
+                            value={value.toString()}
+                            className="rounded-md"
+                          >
+                            {getTechnologyVisibilityLabel(value)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FieldDescription id={`${field.name}-description`}>
+                      Academic shows it only in the Academics card. Hidden keeps
+                      it off the Technology section, but it stays selectable on
+                      projects and experiences.
+                    </FieldDescription>
                     {isInvalid && (
                       <FieldError errors={field.state.meta.errors} />
                     )}

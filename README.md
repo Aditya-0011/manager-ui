@@ -18,7 +18,7 @@ This section explains the technologies and physical layout of the manager UI.
 - **Package manager**: Managed and executed using `bun`
 - **Styling**: Styled with Tailwind CSS v4, utilizing `shadcn` tooling and `@base-ui/react` primitives
 - **State**: Uses `@tanstack/react-query` for asynchronous state management and `@tanstack/react-form` for complex form handling
-- **Routing**: Client-side navigation handled by React Router v8
+- **Routing**: Client-side navigation handled by TanStack Router (file-based routes in `src/routes`)
 
 ### Project structure
 
@@ -37,6 +37,7 @@ This section outlines the capabilities of the manager UI.
 - **Design**: Built using `@base-ui/react` and Tailwind CSS, with a dark-only theme.
 - **Reactive data**: Uses TanStack Query to provide caching, background data synchronization, and invalidation after mutations.
 - **Search**: Client-side search on the Technologies and Projects lists.
+- **Technology category and visibility**: Each technology has a category (Language, Frontend, Backend, Data & Messaging, APIs & Protocols, Cloud & Hosting, DevOps & Tooling or Other) and a visibility. **Shown** lists it under its category in the Portfolio's Technology section, **Academic** shows it only in the Academics card, and **Hidden** keeps it off the Technology section while it stays selectable on projects and experiences.
 - **Chatbot model**: A dropdown on the About page picks which AI Gateway model the Portfolio chat uses, or turns the chat off.
 - **Type-safe validation**: Forms validate on the client with `zod`; API responses are typed but not runtime-validated.
 
@@ -45,7 +46,7 @@ This section outlines the capabilities of the manager UI.
 The manager dashboard is structured around the core entities of a portfolio:
 
 - `/about`: Update the core profile, cover images, and chatbot model
-- `/technologies`: Manage the taxonomy of the tech stack
+- `/technologies`: Manage the taxonomy of the tech stack, with each technology's category and visibility
 - `/projects`: Add and edit showcase projects
 - `/experiences`: Visually map the timeline of companies and nested job positions
 - `/messages`: Review contact form submissions

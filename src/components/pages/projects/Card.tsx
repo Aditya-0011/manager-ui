@@ -183,7 +183,7 @@ const ProjectCard = memo(
                               className="size-full object-contain"
                             />
                           </TooltipTrigger>
-                          <TooltipContent className="bg-cyan-500/10 text-cyan-400 ring ring-cyan-500 backdrop-blur-sm [&>[data-side]]:bg-cyan-500 [&>[data-side]]:fill-cyan-500">
+                          <TooltipContent className="bg-cyan-500/10 text-cyan-400 ring ring-cyan-500 backdrop-blur-sm [&>[data-side]]:bg-cyan-500 [&>[data-side]]:fill-cyan-500 [&>[data-side=top]]:translate-y-[calc(-50%+0.5px)] [&>[data-side=bottom]]:translate-y-[calc(-50%-4.5px)]">
                             {tech.name}
                           </TooltipContent>
                         </Tooltip>

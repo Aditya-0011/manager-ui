@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, type LinkProps } from "@tanstack/react-router";
 
 import {
   User,
@@ -26,20 +26,20 @@ import {
 
 type NavigationOption = {
   title: string;
-  url: string;
+  url: LinkProps["to"];
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
 };
 
-const items: NavigationOption[] = [
+const items = [
   { title: "About", url: "/about", icon: User },
   { title: "Technologies", url: "/technologies", icon: Code2 },
   { title: "Projects", url: "/projects", icon: FolderCode },
   { title: "Experience", url: "/experiences", icon: HardHat },
   { title: "Messages", url: "/messages", icon: MessageSquareMore },
-];
+] as const satisfies ReadonlyArray<NavigationOption>;
 
 export function Navigation() {
-  const { pathname } = useLocation();
+  const pathname = useLocation({ select: (location) => location.pathname });
   const { setOpenMobile } = useSidebar();
   const { logout, isPending } = useLogout();
 
