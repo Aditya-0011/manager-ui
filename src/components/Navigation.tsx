@@ -11,6 +11,8 @@ import {
 
 import { useLogout } from "@/hooks/use-logout";
 
+import { AppLinks } from "@/components/AppLinks";
+
 import {
   Sidebar,
   SidebarContent,
@@ -84,6 +86,7 @@ export function Navigation() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="bg-neutral-950">
+        <AppLinks accent="text-sky-500" />
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
