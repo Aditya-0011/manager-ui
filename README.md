@@ -35,6 +35,7 @@ This section outlines the capabilities of the manager UI.
 
 - **Performance**: Bootstrapped with Vite and React 19 Compiler plugins for rendering performance.
 - **Design**: Built using `@base-ui/react` and Tailwind CSS, with a dark-only theme.
+- **App links**: The sidebar's Apps section, above Logout, links to Console and every other app you can open. The list comes from the same Auth `/projects` call as Console's Apps page, so a new service appears without a code change. Non-admins see only active apps, and project icons are lucide icons loaded on demand.
 - **Reactive data**: Uses TanStack Query to provide caching, background data synchronization, and invalidation after mutations.
 - **Search**: Client-side search on the Technologies and Projects lists.
 - **Technology category and visibility**: Each technology has a category (Language, Frontend, Backend, Data & Messaging, APIs & Protocols, Cloud & Hosting, DevOps & Tooling or Other) and a visibility. **Shown** lists it under its category in the Portfolio's Technology section, **Academic** shows it only in the Academics card, and **Hidden** keeps it off the Technology section while it stays selectable on projects and experiences.
