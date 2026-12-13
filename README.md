@@ -37,10 +37,10 @@ This section outlines the capabilities of the manager UI.
 - **Design**: Built using `@base-ui/react` and Tailwind CSS, with a dark-only theme.
 - **App links**: The sidebar's Apps section, above Logout, links to Console and every other app you can open. The list comes from the same Auth `/projects` call as Console's Apps page, so a new service appears without a code change. Non-admins see only active apps, and project icons are lucide icons loaded on demand.
 - **Reactive data**: Uses TanStack Query to provide caching, background data synchronization, and invalidation after mutations.
+- **Type-safe validation**: Forms validate on the client with `zod`; API responses are typed but not runtime-validated.
 - **Search**: Client-side search on the Technologies and Projects lists.
 - **Technology category and visibility**: Each technology has a category (Language, Frontend, Backend, Data & Messaging, APIs & Protocols, Cloud & Hosting, DevOps & Tooling or Other) and a visibility. **Shown** lists it under its category in the Portfolio's Technology section, **Academic** shows it only in the Academics card, and **Hidden** keeps it off the Technology section while it stays selectable on projects and experiences.
 - **Chatbot model**: A dropdown on the About page picks which AI Gateway model the Portfolio chat uses, or turns the chat off.
-- **Type-safe validation**: Forms validate on the client with `zod`; API responses are typed but not runtime-validated.
 
 ## Platform routing
 
@@ -62,7 +62,7 @@ This section explains how to run the manager UI locally.
 
 ### Configuration
 
-Export these variables directly in your shell environment (see `.env.sample`):
+Copy `.env.sample` to `.env` and fill in these variables. The build fails when a required one is missing or invalid.
 
 | Variable               | Description                                | Required |
 | :--------------------- | :----------------------------------------- | :------: |
@@ -77,6 +77,13 @@ Install dependencies and start the development server:
 ```bash
 bun install
 bun run dev
+```
+
+### Lint and type-check
+
+```bash
+bun run lint
+bunx --bun tsc -b
 ```
 
 ### Build for production
