@@ -132,7 +132,7 @@ export function List({
                         img.dataset.fallback = "1";
                         img.src = fallback;
                       }}
-                      className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-110"
+                      className="size-full object-contain transition-transform duration-300 group-hover:scale-110"
                     />
                   </div>
 
@@ -148,14 +148,14 @@ export function List({
                       onError={(event) => {
                         event.currentTarget.style.visibility = "hidden";
                       }}
-                      className="h-full w-full object-contain opacity-50 grayscale transition-all duration-300 group-hover:scale-110 group-hover:opacity-100 group-hover:grayscale-0"
+                      className="size-full object-contain opacity-50 grayscale transition-all duration-300 group-hover:scale-110 group-hover:opacity-100 group-hover:grayscale-0"
                     />
                   </div>
                 </div>
 
                 <CardContent className="flex flex-1 flex-col justify-between p-4 pb-2">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="min-w-0 text-lg leading-tight font-semibold tracking-tight wrap-anywhere">
+                    <h3 className="min-w-0 text-lg/tight font-semibold tracking-tight wrap-anywhere">
                       {tech.name}
                     </h3>
                     <div className="flex shrink-0 flex-col items-end gap-1.5">

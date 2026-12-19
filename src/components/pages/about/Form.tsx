@@ -159,7 +159,7 @@ export function Form({ data }: { data: UserDetailsResponse }) {
                 >
                   <Field>
                     <FieldLabel>Preview</FieldLabel>
-                    <div className="prose prose-invert prose-p:mt-0 prose-p:mb-5 prose-p:leading-normal prose-headings:font-mono prose-ul:my-5 prose-ol:my-5 prose-li:my-0 border-input h-full min-h-90 w-full max-w-none overflow-y-auto rounded-md border bg-transparent px-3 py-2 font-mono text-sm leading-normal shadow-sm">
+                    <div className="prose prose-invert prose-p:mt-0 prose-p:mb-5 prose-p:leading-normal prose-headings:font-mono prose-ul:my-5 prose-ol:my-5 prose-li:my-0 border-input size-full min-h-90 max-w-none overflow-y-auto rounded-md border bg-transparent px-3 py-2 font-mono text-sm/normal shadow-sm">
                       <div className="rounded-md bg-transparent text-inherit">
                         <ReactMarkdown
                           components={{
@@ -267,7 +267,7 @@ export function Form({ data }: { data: UserDetailsResponse }) {
                     Preview
                   </span>
 
-                  <div className="mx-auto mt-0 h-32 w-32 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-neutral-900/70 text-base sm:mt-3 sm:h-48 sm:w-48 md:h-56 md:w-56 lg:h-72 lg:w-72">
+                  <div className="mx-auto mt-0 size-32 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-neutral-900/70 text-base sm:mt-3 sm:size-48 md:size-56 lg:size-72">
                     <img
                       src={field.state.value || "https://placehold.co/640x640"}
                       key={field.state.value}
@@ -281,7 +281,7 @@ export function Form({ data }: { data: UserDetailsResponse }) {
                         img.src = "https://placehold.co/640x640";
                       }}
                       alt="Preview"
-                      className="h-full w-full rounded-full object-cover"
+                      className="size-full rounded-full object-cover"
                     />
                   </div>
                 </div>

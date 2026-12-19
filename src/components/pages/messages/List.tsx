@@ -37,7 +37,7 @@ export function List({
         >
           <CardHeader className="flex flex-row items-start justify-between gap-4 pb-2">
             <div className="min-w-0">
-              <CardTitle className="text-lg leading-tight wrap-anywhere">
+              <CardTitle className="text-lg/tight wrap-anywhere">
                 {name}
               </CardTitle>
               <CardDescription className="text-xs wrap-anywhere">
@@ -57,7 +57,7 @@ export function List({
             <p className="text-muted-foreground text-[0.7rem] font-semibold tracking-wide uppercase">
               Messages
             </p>
-            <ul className="list-inside list-disc space-y-2 text-sm leading-relaxed wrap-anywhere text-white/90">
+            <ul className="list-inside list-disc space-y-2 text-sm/relaxed wrap-anywhere text-white/90">
               {message.map((msg, index) => (
                 <li
                   key={`${id}-${index}`}

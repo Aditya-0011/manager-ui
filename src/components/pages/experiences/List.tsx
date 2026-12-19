@@ -52,7 +52,7 @@ export function List({
           >
             <CardContent className="flex flex-1 flex-col gap-3 p-4">
               <div className="flex items-start justify-between gap-3">
-                <h3 className="min-w-0 text-lg leading-tight font-semibold tracking-tight wrap-anywhere">
+                <h3 className="min-w-0 text-lg/tight font-semibold tracking-tight wrap-anywhere">
                   {exp.company}
                 </h3>
                 <Badge

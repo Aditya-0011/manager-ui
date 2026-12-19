@@ -601,7 +601,7 @@ export function Form({
                                         </IconTooltip>
                                       </div>
                                       {isPreview ? (
-                                        <div className="prose prose-invert prose-p:leading-normal prose-p:my-0 h-full min-h-30 w-full max-w-none rounded-md bg-transparent! px-3 py-2 font-mono text-sm! text-inherit! ring ring-white/10 ring-inset">
+                                        <div className="prose prose-invert prose-p:leading-normal prose-p:my-0 size-full min-h-30 max-w-none rounded-md bg-transparent! px-3 py-2 font-mono text-sm! text-inherit! ring ring-white/10 ring-inset">
                                           <ReactMarkdown
                                             components={{
                                               ul: ({ children, className }) => (

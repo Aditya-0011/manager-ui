@@ -65,7 +65,7 @@ const ProjectCard = memo(
         <CardContent className="flex flex-1 flex-col justify-between gap-2 p-4 pb-2">
           <div className="flex items-start justify-between gap-2">
             <h2
-              className={`my-1 min-w-0 text-lg leading-tight font-semibold tracking-tight wrap-anywhere ${
+              className={`my-1 min-w-0 text-lg/tight font-semibold tracking-tight wrap-anywhere ${
                 project.featured ? "text-amber-500" : ""
               }`}
             >
@@ -183,7 +183,7 @@ const ProjectCard = memo(
                               className="size-full object-contain"
                             />
                           </TooltipTrigger>
-                          <TooltipContent className="bg-cyan-500/10 text-cyan-400 ring ring-cyan-500 backdrop-blur-sm [&>[data-side]]:bg-cyan-500 [&>[data-side]]:fill-cyan-500 [&>[data-side=top]]:translate-y-[calc(-50%+0.5px)] [&>[data-side=bottom]]:translate-y-[calc(-50%-4.5px)]">
+                          <TooltipContent className="bg-cyan-500/10 text-cyan-400 ring ring-cyan-500 backdrop-blur-sm *:data-side:bg-cyan-500 *:data-side:fill-cyan-500 *:data-[side=bottom]:translate-y-[calc(-50%-4.5px)] *:data-[side=top]:translate-y-[calc(-50%+0.5px)]">
                             {tech.name}
                           </TooltipContent>
                         </Tooltip>
